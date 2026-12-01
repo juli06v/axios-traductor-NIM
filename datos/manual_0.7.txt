@@ -1,0 +1,106 @@
+# manual_0.7.txt · Expediente Axios · Manual de decodificación versión 0.7
+# Transcripción del manual entregado por Axios (secciones 3.1 a 3.4 del expediente).
+# Formato del archivo (un registro por línea, campos separados por «|»):
+#   MANUAL|version|fecha
+#   CLASE|codigo|descripcion|admite_plural
+#   LEX|español|kethari|ozh|clase|nota
+#   NUM|valor|kethari|ozh
+#   REGLA|clave|valor|nota
+#   PARTICULA|idioma|palabra|funcion|nota
+MANUAL|0.7|2026-11-17
+
+CLASE|pronombre|Palabra que sustituye al nombre|0
+CLASE|sustantivo|Nombre de cosa, lugar o idea|1
+CLASE|verbo|Acción o estado|0
+CLASE|interrogativo|Palabra que introduce una pregunta|0
+
+# --- 3.1 Léxico conocido -------------------------------------------------------
+LEX|yo|an|ʔen|pronombre|
+LEX|tú|ul|sha|pronombre|El manual lo lista junto con «usted»
+LEX|usted|ul|sha|pronombre|Misma forma que «tú»
+LEX|él|ir|oru|pronombre|También «ella»
+LEX|ella|ir|oru|pronombre|Misma forma que «él»
+LEX|nosotros|anul|ʔenka|pronombre|Inclusivo: incluye al interlocutor (ver bitácora D-002)|0
+LEX|nosotros|anir|ʔenka|pronombre|Exclusivo: excluye al interlocutor (ver bitácora D-002)|1
+LEX|ustedes|ulesh|shavi|pronombre|
+LEX|ellos|iresh|oruvi|pronombre|También «ellas»
+LEX|ellas|iresh|oruvi|pronombre|Misma forma que «ellos»
+LEX|planeta|vael|thüm|sustantivo|Vael se usa para mundos enteros
+LEX|mundo|vael|thüm|sustantivo|Misma forma que «planeta»
+LEX|estrella|sorin|ral|sustantivo|
+LEX|tierra|teka|mak|sustantivo|Teka aparece en señales sobre suelo y lugares
+LEX|agua|dahl|naʔ|sustantivo|
+LEX|nave|kum|gor|sustantivo|
+LEX|mensaje|ombra|vesh|sustantivo|
+LEX|paz|parn|ilu|sustantivo|
+LEX|ciclo|lun|drüm|sustantivo|
+LEX|año|sorlun|drümak|sustantivo|
+LEX|luz|zett|osk|sustantivo|
+LEX|criatura|yorr|fen|sustantivo|También «ser vivo»
+LEX|ser vivo|yorr|fen|sustantivo|Misma forma que «criatura»
+LEX|hogar|hosk|beth|sustantivo|
+LEX|venir|vin|sur|verbo|También «llegar»
+LEX|llegar|vin|sur|verbo|Misma forma que «venir»
+LEX|enviar|sal|dra|verbo|
+LEX|ver|kor|ʔim|verbo|
+LEX|querer|thal|lom|verbo|
+LEX|ser|mi|ha|verbo|También «estar»
+LEX|estar|mi|ha|verbo|Misma forma que «ser»
+LEX|hablar|lar|tal|verbo|
+LEX|escuchar|rhu|nem|verbo|
+LEX|esperar|tep|bo|verbo|
+LEX|visitar|dun|kesh|verbo|
+LEX|qué|kel|wu|interrogativo|
+LEX|cuándo|kom|wem|interrogativo|
+LEX|dónde|dor|wor|interrogativo|
+LEX|cuántos|kai|wak|interrogativo|
+LEX|quién|sem|wis|interrogativo|
+
+# --- 3.2 Números --------------------------------------------------------------
+# Kethari sólo tiene glifos para 0..5: el sistema es posicional en base 6
+# (ra-sel = 15, mok-ra = 26, ti-vo = 6). Ozh es posicional en base 10.
+NUM|0|vo|zu
+NUM|1|ti|ois
+NUM|2|ra|dav
+NUM|3|sel|kru
+NUM|4|mok|fem
+NUM|5|pai|ulo
+NUM|6||sab
+NUM|7||nir
+NUM|8||tok
+NUM|9||hev
+
+# --- 3.3 / 3.4 Reglas de las lenguas -----------------------------------------
+# Los parámetros gramaticales viven acá, no en el código (requisito 5.2).
+REGLA|kethari.orden|SOV|Sujeto, objeto, verbo
+REGLA|kethari.sufijo.pasado|ok|Se agrega al verbo
+REGLA|kethari.sufijo.futuro|ime|Se agrega al verbo
+REGLA|kethari.prefijo.negacion|nu|Prefijo del verbo
+REGLA|kethari.sufijo.plural|esh|También con número explícito
+REGLA|kethari.particula.pregunta|ka|Al final de la oración
+REGLA|kethari.posesivo|antes|ul vael = tu planeta
+REGLA|kethari.sin.articulos|1|No hay artículos
+REGLA|kethari.base_numerica|6|Deducida de ra-sel=15, mok-ra=26, ti-vo=6
+REGLA|kethari.digito.separador|-|Las cifras se encadenan con guiones
+REGLA|ozh.orden|VSO|Verbo, sujeto, objeto
+REGLA|ozh.tiempo.pasado|ʔoka|Palabra al inicio de la oración
+REGLA|ozh.tiempo.futuro|venu|Palabra al inicio de la oración
+REGLA|ozh.negacion|ne|Delante del verbo
+REGLA|ozh.prefijo.pregunta|ʔa|Se antepone al verbo
+REGLA|ozh.interrogativo|final|La palabra interrogativa va al final
+REGLA|ozh.posesivo|despues|thüm sha = tu mundo
+REGLA|ozh.sin.plural|1|La cantidad la indica el número
+REGLA|ozh.sin.articulos|1|No hay artículos
+REGLA|ozh.base_numerica|10|Cifras decimales encadenadas con guiones
+REGLA|ozh.digito.separador|-|Las cifras se encadenan con guiones
+REGLA|ozh.particula.obligatoria|mar|Partícula por defecto cuando no hay evidencia
+REGLA|ozh.verbo.invariable|1|El verbo no cambia con el tiempo ni la persona
+
+# --- 3.4 Partículas de Ozh ---------------------------------------------------
+PARTICULA|ozh|zi|testigo|Lo vimos: evidencia directa
+PARTICULA|ozh|mar|reportado|Nos lo dijeron: evidencia de segunda mano
+PARTICULA|ozh|tho|inferido|Lo deducimos: evidencia indirecta
+PARTICULA|ozh|ʔoka|anterior|Marca de pasado, al inicio
+PARTICULA|ozh|venu|posterior|Marca de futuro, al inicio
+PARTICULA|ozh|ne|negacion|Delante del verbo
+PARTICULA|kethari|ka|pregunta|Al final de la oración

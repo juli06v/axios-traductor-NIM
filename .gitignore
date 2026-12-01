@@ -1,0 +1,4 @@
+bin/
+datos/axios.db
+nimcache/
+*.exe
