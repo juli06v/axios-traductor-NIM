@@ -115,3 +115,89 @@ correcciones; los archivos se versionan en Git y el cargador es idempotente
 **Prueba.** «cargar dos veces la misma versión no duplica» y «recargar el
 archivo no duplica señales»; la orden `cargar datos/senales_semana2.txt`
 incorpora la semana 2 sin tocar código.
+
+---
+
+## D-006 · 2026-12-01 · No se normalizan las tildes diacríticas
+
+**Problema.** El normalizador pasa el texto a minúsculas y unifica comillas y
+espacios. La tentación es borrar también las tildes para «simplificar» la
+entrada, porque las preguntas del expediente llegan sin acentos.
+
+**Opciones.**
+1. Quitar todas las tildes: una sola forma por palabra.
+2. Conservarlas siempre.
+3. Conservarlas y tolerar su ausencia en la etapa de corrección.
+
+**Decisión.** Opciones 2 y 3. En español la tilde distingue función gramatical
+(`el`/`él`, `que`/`qué`, `si`/`sí`) y, sobre todo, distingue formas verbales:
+`hablo` (presente) no es `habló` (pasado), y `llegaran` no es `llegarán`. Si el
+normalizador la borra, esa información no se puede recuperar después. Se
+normaliza la forma tipográfica, no la información. La falta de tilde en la
+entrada se resuelve en el corrector, no acá.
+
+**Prueba.** `tests/test_dia1.nim`, suite «normalizador»: «pasa a minúsculas y
+conserva las tildes diacríticas» y «el y él siguen siendo palabras distintas».
+
+---
+
+## D-007 · 2026-12-01 · Desinencias e irregulares en la base, no en el código
+
+**Problema.** El análisis morfológico necesita las 54 desinencias regulares de
+`-ar`, `-er`, `-ir` y las formas irregulares de los verbos del manual. El
+enunciado prohíbe que la gramática viva en el código.
+
+**Opciones.**
+1. Tablas constantes en un módulo `.nim`.
+2. Búsqueda por terminaciones escrita en el código.
+3. Tres tablas (`es_desinencia`, `es_irregular`, `es_funcional`) cargadas desde
+   `datos/es_morfologia.txt`, igual que el léxico.
+
+**Decisión.** Opción 3. El código sólo recorre y consulta; agregar un verbo
+irregular es agregar una fila al archivo, no recompilar. Los sufijos se guardan
+con su tilde (`é`, `ás`, `á`, `emos`, `éis`, `án`, `í`, `ió`, `ó`), porque de eso
+depende distinguir tiempos.
+
+**Prueba.** `tests/test_dia1.nim`, suite «morfología verbal»: `vendrán`,
+`llegarán`, `enviaron` y `esperaremos` se resuelven leyendo la base.
+
+---
+
+## D-008 · 2026-12-01 · Umbral de Levenshtein según el largo de la palabra
+
+**Problema.** El corrector no puede cambiar una palabra válida ni «adivinar»
+una palabra inventada. Con un umbral fijo de 2 ediciones, `paz` aceptaría
+`pez`, `paz`→`pala` y cualquier cosa parecida.
+
+**Opciones.**
+1. Umbral fijo de 2 para todas.
+2. Umbral proporcional al largo: 0 hasta 2 letras, 1 hasta 8, 2 desde 9.
+3. Sin umbral: siempre la palabra más cercana.
+
+**Decisión.** Opción 2, y con empate no se corrige: se informa «varios
+candidatos». Las palabras de menos de 3 letras no se tocan nunca, porque una
+sola edición las convierte en otra palabra válida. Una palabra que ya está en
+el vocabulario jamás se corrige.
+
+**Prueba.** `tests/test_dia1.nim`, suite «corrector»: «las palabras de dos
+letras no se tocan», «una palabra válida nunca se corrige» y `nabes` → `naves`.
+
+---
+
+## D-009 · 2026-12-01 · La perífrasis «ir a + infinitivo» y el futuro sintético producen el mismo tiempo
+
+**Problema.** «Van a llegar» y «llegarán» son dos formas de decir lo mismo. Si
+el árbol intermedio conservara la diferencia superficial, cada generador
+tendría que duplicar los casos y el validador tendría que aceptar las dos.
+
+**Opciones.**
+1. Dos tiempos distintos (`futuro_perifrastico` y `futuro`).
+2. Un solo tiempo `futuro`, con una marca de forma superficial.
+3. Descartar la perífrasis y no reconocerla.
+
+**Decisión.** Opción 2. El árbol intermedio guarda `tFuturo` en los dos casos; la
+perífrasis sólo se registra en el campo `perifrastico` del verbo, para poder
+mostrarla en la traza. Lo que no cambia el significado no cambia el árbol.
+
+**Prueba.** `tests/test_dia1.nim`: «van a llegar es futuro perifrástico y no
+cambia el tiempo» y «llegarán es llegar, futuro, tercera del plural».

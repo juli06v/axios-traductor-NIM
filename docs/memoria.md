@@ -70,12 +70,58 @@ notación que usa el analizador descendente recursivo.)*
 
 ## 4. Autómata léxico
 
-*(Tarea 3. Estados, transiciones y tabla de tokens con posición.)*
+El analizador es un **AFD escrito a mano**: no usa expresiones regulares ni
+generadores. La tabla `Transicion` es el autómata completo (6 estados × 6
+categorías), sin transiciones ausentes.
+
+```
+        letra   dígito  espacio  signo   puntuación  otro
+q0    qPalabra qNumero    q0     qSigno  qPuntuacion qOtro
+qPalabra qPalabra  q0      q0      q0       q0        q0
+qNumero   q0    qNumero    q0      q0       q0        q0
+qSigno    q0      q0       q0      q0       q0        q0
+qPuntuacion q0    q0       q0      q0       q0        q0
+qOtro     q0      q0       q0      q0       q0       qOtro
+```
+
+**Estados.** `q0` (inicial), `qPalabra`, `qNumero`, `qSigno`, `qPuntuacion`,
+`qOtro` (recuperación: consume lo desconocido sin romper el recorrido).
+
+**Categorías.** Las reglas se evalúan en este orden, y el orden es la decisión
+más delicada: primero los dígitos, después ASCII, después **los signos del
+español que viven fuera del ASCII** (`¿` `¡`), después la regla general «no
+ASCII = letra» y por último espacios, puntuación y resto. Si `¿` no se reconoce
+antes de la regla general, `¿quién` se tokeniza como una sola palabra.
+
+**Un carácter, un token.** Signos y puntuación no tienen auto-lazo: `¿quién?`
+produce tres átomos (`¿`, `quién`, `?`), porque el signo de apertura y el de
+cierre deben poder validarse por separado.
+
+**Posiciones.** Cada átomo guarda `inicio` y `fin` como índices de **carácter**
+(rune), no de byte, con `fin` exclusivo: el token ocupa `[inicio, fin)`. Así el
+resaltado y la traza funcionan igual con `ñ`, `ʔ` y vocales acentuadas.
 
 ## 5. Análisis de errores
 
-*(Tareas 4, 6 y 10: ortografía corregida, preguntas no reconocidas y
-traducciones rechazadas por el validador.)*
+Se distinguen tres clases de error, en tres etapas distintas:
+
+**Ortografía (etapa de corrección).** Sólo se toca una palabra que no está en el
+vocabulario y sólo si hay un único candidato a la distancia mínima. El umbral
+depende del largo: 0 ediciones hasta 2 letras, 1 hasta 8, 2 desde 9. Con empate
+no se corrige y se informa «varios candidatos»; una palabra válida nunca se
+modifica. La corrección no reemplaza el texto original: se guarda la lista de
+cambios y el historial conserva la pregunta tal como llegó. El vocabulario
+incluye los plurales regulares de los sustantivos, para no «corregir» una forma
+que ya era válida (`naves`).
+
+**Pregunta no reconocida (etapa de análisis sintáctico).** *(Pendiente: día 2.)*
+El parser descendente recursivo informará el token y la posición donde la
+oración deja de derivar, en lugar de rechazarla sin detalle.
+
+**Traducción rechazada (etapa de validación).** *(Pendiente: día 2.)* El
+validador independiente vuelve a leer la salida con el analizador de cada
+lengua; si no la puede reconstruir, la traducción no se aprueba y la pregunta
+queda registrada con el motivo.
 
 ## 6. Uso de herramientas de inteligencia artificial
 
