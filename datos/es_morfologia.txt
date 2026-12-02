@@ -49,10 +49,17 @@ FUNCIONAL|sus|posesivo
 FUNCIONAL|mis|posesivo
 FUNCIONAL|tus|posesivo
 FUNCIONAL|muy|adverbio
-FUNCIONAL|tambien|adverbio
+FUNCIONAL|también|adverbio
 FUNCIONAL|ya|adverbio
 FUNCIONAL|antes|adverbio
-FUNCIONAL|despues|adverbio
+FUNCIONAL|después|adverbio
+FUNCIONAL|cuándo|interrogativo_adverbial
+FUNCIONAL|dónde|interrogativo_adverbial
+FUNCIONAL|cuántos|interrogativo_numeral
+FUNCIONAL|cuántas|interrogativo_numeral
+FUNCIONAL|quién|interrogativo_nominal
+FUNCIONAL|quiénes|interrogativo_nominal
+FUNCIONAL|qué|interrogativo_nominal
 
 # --- Desinencias regulares (54 filas) ----------------------------------------
 # -ar
