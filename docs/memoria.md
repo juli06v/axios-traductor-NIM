@@ -53,9 +53,10 @@ hasta)`. Una forma está vigente en la fecha `F` si:
 desde <= F AND (hasta IS NULL OR F < hasta)
 ```
 
-La corrección de la semana 2 cierra `hasta = 2026-11-24` en la forma vieja y
-abre una forma nueva con `desde = 2026-11-24`. Nada se borra, así que la orden
-`palabra` puede mostrar la historia completa.
+La corrección de la semana 2 cierra la forma vieja con `hasta` igual a la
+fecha de la corrección y abre una forma nueva con el mismo `desde`. Esa fecha
+sale del archivo o de `--fecha`; no está cableada. Nada se borra, así que la
+orden `palabra` puede mostrar la historia completa.
 
 ### 2.2 Formas preferidas
 
@@ -65,8 +66,90 @@ información de la base, no una constante del código.
 
 ## 3. BNF del español
 
-*(Tarea 6. Acá va la gramática documentada, regla por regla, con la misma
-notación que usa el analizador descendente recursivo.)*
+Gramática del subconjunto que el analizador acepta, en la misma notación que
+usa `src/axios/parser.nim`. Los terminales son categorías léxicas, no palabras:
+el parser nunca nombra «nave» ni «llegar», sólo pregunta la clase en la base.
+
+**Convenciones.** `[x]` es opcional, `{x}` es cero o más, `x | y` es
+alternativa, `"x"` es un terminal literal y `ε` es la producción vacía.
+
+```bnf
+oración        ::= [ "¿" ] { componente } [ "?" ]
+
+componente     ::= negación
+                 | clítico
+                 | adverbio_tiempo
+                 | verbo
+                 | sintagma
+                 | adverbio_interrogativo
+                 | "," | "."
+
+negación       ::= "no"
+
+clítico        ::= "me" | "te" | "se" | "nos" | "le" | "les"
+                 | "lo" | "la" | "los" | "las"      (* sólo ante verbo *)
+
+adverbio_tiempo ::= "antes" | "después"
+
+adverbio_interrogativo ::= "cuándo" | "dónde"
+
+verbo          ::= forma_verbal
+                 | forma_verbal "a" infinitivo        (* perífrasis «ir a» *)
+
+forma_verbal   ::= infinitivo_conjugado | irregular
+infinitivo     ::= "ar" | "er" | "ir"                 (* terminación *)
+
+sintagma       ::= [ preposición ] [ artículo ] [ posesivo ] [ numeral ] núcleo
+
+preposición    ::= "a" | "de" | "en" | "con" | "sin" | "por" | "para"
+                 | "sobre" | "desde" | "hasta"
+
+artículo       ::= "el" | "la" | "los" | "las" | "lo"
+                 | "un" | "una" | "unos" | "unas"
+
+posesivo       ::= "mi" | "mis" | "tu" | "tus" | "su" | "sus"
+                 | "nuestro" | "nuestra" | "nuestros" | "nuestras"
+
+numeral        ::= número | interrogativo_numeral
+interrogativo_numeral ::= "cuántos" | "cuántas"
+
+núcleo         ::= sustantivo | pronombre | interrogativo_nominal
+interrogativo_nominal ::= "quién" | "quiénes" | "qué"
+
+sustantivo     ::= glosa_sustantivo [ marca_plural ]
+pronombre      ::= glosa_pronombre
+marca_plural   ::= "s" | "es"                        (* morfológica, no léxica *)
+```
+
+**Orden de intentos.** El parser recorre los átomos y, para cada uno, prueba en
+este orden: signo, puntuación, conjunción (corta la oración), negación, clítico,
+adverbio de tiempo, verbo, sintagma, adverbio interrogativo. El orden no es
+arbitrario: si el sintagma se probara antes que el verbo, «no vimos» intentaría
+ser un nominal; si el adverbio interrogativo se probara antes que el sintagma,
+«cuándo» se confundiría con un nombre.
+
+**Clíticos ambiguos.** «la», «lo», «los» y «las» son artículos y pronombres
+átonos. La producción `clítico` sólo se elige cuando el siguiente átomo es un
+verbo; en cualquier otro caso se lee como `artículo` dentro del sintagma. Por
+eso «los vimos» salta «los», pero «los mensajes» lo usa como determinante.
+
+**Sintagma con cursor local.** La producción se recorre con un cursor `j` y el
+estado del analizador sólo avanza cuando el núcleo se confirmó. Si se consumió
+un artículo o un posesivo y falta el núcleo, el error se informa en el núcleo
+(«el dragón» falla en «dragón»), no en la primera palabra.
+
+**Papeles.** La gramática no distingue sujeto, objeto y circunstancial: el
+español no los marca y el orden es libre. Después de derivar, una heurística
+ordenada asigna roles: `a + interrogativo/pronombre` es objeto; un pronombre o
+interrogativo sin preposición es sujeto; un nominal antes del verbo es sujeto;
+si no hay sujeto, lo es el último nominal sin preposición; el primer resto sin
+preposición es objeto; los demás son circunstanciales. Si el verbo no tiene
+sujeto explícito, se sintetiza desde `persona` y `numero` con la tabla
+`es_pronombre` (pro-drop).
+
+**Errores.** `ErrorSintaxis` lleva `msg` y `posicion` (índice de carácter del
+átomo donde la oración dejó de derivar). No se rechaza en silencio: la CLI y el
+historial guardan el motivo.
 
 ## 4. Autómata léxico
 
@@ -114,14 +197,28 @@ cambios y el historial conserva la pregunta tal como llegó. El vocabulario
 incluye los plurales regulares de los sustantivos, para no «corregir» una forma
 que ya era válida (`naves`).
 
-**Pregunta no reconocida (etapa de análisis sintáctico).** *(Pendiente: día 2.)*
-El parser descendente recursivo informará el token y la posición donde la
-oración deja de derivar, en lugar de rechazarla sin detalle.
+**Pregunta no reconocida (etapa de análisis sintáctico).** El parser
+descendente recursivo informa el token y la posición de carácter donde la
+oración deja de derivar, en lugar de rechazarla sin detalle. Dos casos se
+distinguen: una palabra que no pertenece a ninguna categoría («no reconozco
+«dragón»») y un sintagma que empezó pero no cerró («falta el núcleo del
+sintagma»). El error viaja como `ErrorSintaxis` con `msg` y `posicion`; la CLI
+lo muestra y el historial guarda el motivo.
 
-**Traducción rechazada (etapa de validación).** *(Pendiente: día 2.)* El
-validador independiente vuelve a leer la salida con el analizador de cada
-lengua; si no la puede reconstruir, la traducción no se aprueba y la pregunta
-queda registrada con el motivo.
+**Traducción rechazada (etapa de validación).** El validador independiente
+vuelve a leer la salida con el analizador de cada lengua; si no la puede
+reconstruir, la traducción no se aprueba y la pregunta queda registrada con el
+motivo. La independencia es deliberada: `validador.nim` no llama al generador,
+sino que quita prefijos y sufijos con su propio analizador de superficie y
+compara raíces, numerales, partículas, plural, tiempo, negación, pregunta y
+orden. Un error compartido entre generador y validador no podría pasar
+inadvertido, porque el segundo no reutiliza el armado del primero.
+
+**Léxico ausente.** El generador no inventa palabras: si una glosa no tiene
+forma vigente en una lengua, lanza `ErrorGeneracion` y la traducción queda como
+parcial o rechazada. Es el caso de «territorio reclamado» en ozh: la corrección
+de la semana 2 sólo alcanzó a la forma kethari `teka`, y el sistema prefiere
+rechazar antes que suponer que `mak` cambió de significado.
 
 ## 6. Uso de herramientas de inteligencia artificial
 

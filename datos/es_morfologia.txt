@@ -1,6 +1,7 @@
 # es_morfologia.txt · Expediente Axios · datos del lado español
 # Todo lo que el sistema sabe del español vive acá, no en el código.
 #   FUNCIONAL|palabra|clase
+#   CLITICO|palabra
 #   DESINENCIA|conjugacion|tiempo|persona|numero|sufijo
 #   IRREGULAR|forma|infinitivo|tiempo|persona|numero
 #   NUMERALPAL|palabra|valor|tipo
@@ -38,6 +39,19 @@ FUNCIONAL|que|conjuncion
 FUNCIONAL|porque|conjuncion
 FUNCIONAL|si|conjuncion
 FUNCIONAL|no|negacion
+# Pronombres átonos: se apoyan en el verbo y no aportan un sintagma propio.
+# El objeto pleno («a ustedes») es el que viaja al árbol. Van en su propia
+# tabla porque «la», «lo», «los» y «las» también son artículos.
+CLITICO|me
+CLITICO|te
+CLITICO|se
+CLITICO|nos
+CLITICO|lo
+CLITICO|la
+CLITICO|los
+CLITICO|las
+CLITICO|le
+CLITICO|les
 FUNCIONAL|mi|posesivo
 FUNCIONAL|tu|posesivo
 FUNCIONAL|su|posesivo
@@ -60,6 +74,40 @@ FUNCIONAL|cuántas|interrogativo_numeral
 FUNCIONAL|quién|interrogativo_nominal
 FUNCIONAL|quiénes|interrogativo_nominal
 FUNCIONAL|qué|interrogativo_nominal
+
+# --- Variantes de interrogativos ---------------------------------------------
+# La forma plural se usa en la oración, pero el significado y la forma en las
+# lenguas del expediente son los del singular. Es dato, no una regla del parser.
+ALIAS|cuántas|cuántos
+ALIAS|quiénes|quién
+
+# --- Posesivos ---------------------------------------------------------------
+# El manual 3.4 documenta «ul vael» = tu planeta y «thüm sha» = tu mundo: el
+# posesivo toma la forma del pronombre correspondiente. Esta tabla sólo dice
+# qué pronombre aporta la forma; las palabras siguen viviendo en `forma`.
+POSESIVO|mi|yo
+POSESIVO|mis|yo
+POSESIVO|tu|tú
+POSESIVO|tus|tú
+POSESIVO|su|él
+POSESIVO|sus|él
+POSESIVO|nuestro|nosotros
+POSESIVO|nuestra|nosotros
+POSESIVO|nuestros|nosotros
+POSESIVO|nuestras|nosotros
+
+# --- Pronombres sujeto por persona y número ---------------------------------
+# Se usan cuando el español omite el sujeto (pro-drop): «no hablamos» -> 1pl.
+PRONOMBRE|1|sg|yo
+PRONOMBRE|2|sg|tú
+PRONOMBRE|3|sg|él
+PRONOMBRE|1|pl|nosotros
+PRONOMBRE|2|pl|ustedes
+PRONOMBRE|3|pl|ellos
+
+# --- Adverbios que fijan el tiempo de la oración -----------------------------
+ADVERBIOTIEMPO|antes|pasado
+ADVERBIOTIEMPO|después|futuro
 
 # --- Desinencias regulares (54 filas) ----------------------------------------
 # -ar
