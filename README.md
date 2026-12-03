@@ -24,17 +24,23 @@ bin/proyecto_axios.exe inicializar
 ```
 
 `inicializar` crea `datos/axios.db`, aplica el esquema y carga el corpus:
-el manual 0.7 y los dos archivos de señales (`datos/senales_semana*.txt`).
+el manual 0.7, la morfología del español y los dos archivos de señales
+(`datos/senales_semana*.txt`).
 
 ## Órdenes
 
 ```
-proyecto_axios inicializar                  crea la base y carga el corpus
-proyecto_axios cargar <archivo> [--fecha F]  incorpora un archivo del decodificador
-proyecto_axios palabra <término> [--fecha F] qué sabe el sistema de una palabra
-proyecto_axios traducir "<pregunta>"         (pendiente: tareas 6-10)
-proyecto_axios historial [desde F]           (pendiente: tarea 11)
+proyecto_axios inicializar                   crea la base y carga el corpus
+proyecto_axios cargar <archivo> [--fecha F]   incorpora un manual o un archivo del decodificador
+proyecto_axios palabra <término> [--fecha F]  qué sabe el sistema de una palabra
+proyecto_axios traducir "<pregunta>" [--traza] traduce a kethari y ozh y valida
+proyecto_axios historial [desde F]            qué preguntas se hicieron y qué se respondió
 ```
+
+`traducir` muestra la corrección ortográfica, la interpretación del parser y
+las dos traducciones con el resultado del validador. Con `--traza` agrega el
+árbol intermedio completo. La traducción se guarda en `pregunta` y
+`traduccion`, se haya aprobado o no.
 
 Todo el léxico y todas las reglas viven en la base de datos; el código sólo
 tiene el esquema y los algoritmos. `cargar` acepta tanto un archivo de manual
@@ -44,30 +50,68 @@ detecta el tipo por la primera línea no comentada.
 ## Estructura
 
 ```
-src/proyecto_axios.nim     interfaz de línea de comandos
-src/axios/modelo.nim       tipos del dominio
-src/axios/almacen.nim      apertura de SQLite, esquema, versiones, altas
-src/axios/corpus.nim       lector de archivos «|»
-src/axios/manual.nim       carga de manuales (léxico, números, reglas)
-src/axios/senales.nim      carga de señales y correcciones
-src/axios/consultas.nim    consultas, numerales y orden «palabra»
-src/axios/rutas.nim        rutas del proyecto
-datos/manual_0.7.txt       manual transcrito a formato de carga
-datos/senales_semana*.txt  corpus del decodificador
-tests/test_carga.nim       pruebas de la tarea 1
-docs/bitacora.md           decisiones con fecha y prueba
-docs/memoria.md            BNF, autómata, modelo de datos
+src/proyecto_axios.nim       interfaz de línea de comandos
+src/axios/modelo.nim         tipos del dominio
+src/axios/almacen.nim        apertura de SQLite, esquema, versiones, altas
+src/axios/corpus.nim         lector de archivos «|»
+src/axios/manual.nim         carga de manuales (léxico, números, reglas)
+src/axios/senales.nim        carga de señales y correcciones
+src/axios/espanol.nim        carga de la morfología del español
+src/axios/normalizador.nim   normalización y números en letras
+src/axios/lexico.nim         autómata léxico con posiciones
+src/axios/corrector.nim      corrección por distancia de Levenshtein
+src/axios/morfologia.nim     morfología verbal (tiempos, personas, perífrasis)
+src/axios/arbol.nim          árbol intermedio (IR) y su texto para --traza
+src/axios/parser.nim         parser descendente recursivo
+src/axios/generador.nim      generadores kethari y ozh
+src/axios/validador.nim      validador independiente por lengua
+src/axios/consultas.nim      consultas, numerales y orden «palabra»
+src/axios/rutas.nim          rutas del proyecto
+datos/manual_0.7.txt         manual transcrito a formato de carga
+datos/es_morfologia.txt      funcionales, desinencias, irregulares y numerales
+datos/senales_semana*.txt    corpus del decodificador
+tests/test_carga.nim         esquema, carga y versiones del léxico
+tests/test_dia1.nim          normalizador, lexicón, corrector y morfología
+tests/test_parser.nim        parser y errores con posición
+tests/test_generador.nim     numerales, orden, tiempo, plural y preguntas
+tests/test_validador.nim     acepta lo correcto y detecta alteraciones
+tests/test_dorados.nim       pares dorados y rechazos
+tests/dorados/pares.txt      español|kethari|ozh y RECHAZO|español
+docs/bitacora.md             decisiones con fecha y prueba
+docs/memoria.md              BNF, autómata, modelo de datos y análisis de errores
+docs/guia_estudio.html       guía de estudio y defensa del proyecto
 ```
 
 ## Pruebas
 
 ```bash
-nim c -r tests/test_carga.nim
+nimble test
 ```
+
+`nimble test` compila y corre todos los `tests/test_*.nim`. Al cierre del
+proyecto son 83 pruebas verdes, incluidas las 30+ oraciones doradas que se
+comparan palabra por palabra en las dos lenguas.
+
+Para correr una sola suite:
+
+```bash
+nim c -r tests/test_parser.nim
+```
+
+## Cómo se arma una traducción
+
+1. **Normalizar** — minúsculas, tildes conservadas, números en letras.
+2. **Lexicón** — autómata con posiciones; cada palabra, número y signo es un átomo.
+3. **Corregir** — Levenshtein contra el vocabulario, sin tocar palabras válidas.
+4. **Morfología** — tiempo, persona y número del verbo, incluida «ir a + infinitivo».
+5. **Parser** — gramática BNF documentada en `docs/memoria.md` §3; produce el árbol.
+6. **Generar** — kethari (SOV, base 6) y ozh (VSO, base 10), con las reglas de la base.
+7. **Validar** — otro analizador, independiente del generador, relee la salida.
+8. **Registrar** — pregunta, correcciones, árbol, traducciones y validación.
 
 ## Trabajo en equipo
 
 Ramas: `develop` es la rama de integración; `main` sólo recibe *releases*.
-Cada tarea se hace en una rama `tarea-NN-descripcion`, con commits
-convencionales (`feat:`, `fix:`, `test:`, `docs:`) y revisión del otro
-integrante antes de integrar a `develop`.
+Cada tarea se hace en una rama propia, con commits convencionales (`feat:`,
+`fix:`, `test:`, `docs:`) y revisión del otro integrante antes de integrar a
+`develop`. Ninguna rama se integra sin `nimble test` verde.
