@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expediente Axios · Guía de estudio y defensa</title>
+<style>
+  :root {
+    --tinta: #1d2430;
+    --suave: #5b6675;
+    --papel: #fbfaf7;
+    --linea: #dcd7cc;
+    --acento: #8a4b2a;
+    --acento2: #2f5d62;
+    --alerta: #a33b32;
+    --exito: #2f6b46;
+    --codigo: #f1ede4;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+    font: 17px/1.65 "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header.portada {
+    padding: 56px 8vw 40px;
+    background: linear-gradient(160deg, #22303c 0%, #2f4a4d 60%, #5b3a2a 100%);
+    color: #f6f1e7;
+  }
+  header.portada h1 { margin: 0 0 8px; font-size: clamp(30px, 4.5vw, 46px); letter-spacing: .5px; }
+  header.portada p { margin: 6px 0; max-width: 70ch; color: #e5ded0; }
+  header.portada .sello {
+    display: inline-block; margin-bottom: 18px; padding: 4px 12px;
+    border: 1px solid #c9bda6; border-radius: 3px;
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 6vw 96px; }
+  nav.indice {
+    margin: 28px 0 8px; padding: 18px 22px;
+    border: 1px solid var(--linea); background: #fff; border-radius: 6px;
+  }
+  nav.indice h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--suave); }
+  nav.indice ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 40px; }
+  nav.indice a { color: var(--acento2); text-decoration: none; }
+  nav.indice a:hover { text-decoration: underline; }
+  h2 {
+    margin-top: 56px; padding-bottom: 8px; border-bottom: 2px solid var(--linea);
+    font-size: 27px; letter-spacing: .2px;
+  }
+  h3 { margin-top: 34px; font-size: 21px; color: var(--acento2); }
+  h4 { margin-bottom: 6px; font-size: 17px; }
+  p, li { max-width: 78ch; }
+  code, pre { font-family: "Cascadia Code", Consolas, "Courier New", monospace; }
+  code { background: var(--codigo); padding: 1px 5px; border-radius: 3px; font-size: .92em; }
+  pre {
+    background: #20272f; color: #e9e4d8; padding: 16px 18px; border-radius: 6px;
+    overflow-x: auto; font-size: 14px; line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--linea); padding: 9px 11px; vertical-align: top; text-align: left; }
+  th { background: #efe9dc; }
+  tbody tr:nth-child(even) { background: #fdfcf9; }
+  .nota, .ojo, .bien {
+    margin: 18px 0; padding: 14px 18px; border-left: 5px solid var(--acento2);
+    background: #f0f4f3; border-radius: 0 5px 5px 0;
+  }
+  .ojo { border-left-color: var(--alerta); background: #f7efed; }
+  .bien { border-left-color: var(--exito); background: #eef5f0; }
+  .nota strong, .ojo strong, .bien strong { display: block; margin-bottom: 4px; }
+  details {
+    margin: 12px 0; padding: 12px 16px; background: #fff;
+    border: 1px solid var(--linea); border-radius: 5px;
+  }
+  details summary { cursor: pointer; font-weight: 600; color: var(--acento2); }
+  details[open] summary { margin-bottom: 8px; }
+  .chip {
+    display: inline-block; padding: 1px 8px; border-radius: 10px;
+    background: #e8e2d4; color: #5b4a33; font-size: 12.5px; font-weight: 600;
+  }
+  .chip.ok { background: #dcecdf; color: #275c39; }
+  .chip.pend { background: #f4dfd8; color: #82352b; }
+  .dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) {
+    .dos-columnas { grid-template-columns: 1fr; }
+    nav.indice ol { columns: 1; }
+  }
+  footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--linea); color: var(--suave); font-size: 14px; }
+  .glosa { color: var(--suave); font-style: italic; }
+  .grande { font-size: 19px; }
+  mark { background: #f6e6b8; padding: 0 2px; }
+  @media print {
+    header.portada { background: #22303c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    nav.indice { display: none; }
+    details { break-inside: avoid; }
+    details:not([open]) > *:not(summary) { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header class="portada">
+  <span class="sello">Procesadores de Lenguaje · Expediente AX-7</span>
+  <h1>Expediente Axios</h1>
+  <p class="grande">Traductor español → kethari / ozh, escrito en Nim, con el léxico y las reglas en SQLite.</p>
+  <p>Guía de estudio y defensa para Juliana y Mateo. Explica qué hace el sistema, por qué está hecho así, dónde está cada requisito y qué preguntas conviene saber responder.</p>
+</header>
+
+<main>
+
+<nav class="indice">
+  <h2>Índice</h2>
+  <ol>
+    <li><a href="#resumen">El proyecto en una página</a></li>
+    <li><a href="#requisitos">Requisitos del profesor y evidencia</a></li>
+    <li><a href="#lenguas">Las dos lenguas del expediente</a></li>
+    <li><a href="#pipeline">El pipeline, etapa por etapa</a></li>
+    <li><a href="#bnf">La gramática y el parser</a></li>
+    <li><a href="#generacion">Generación: reglas en la base</a></li>
+    <li><a href="#validacion">Validación independiente</a></li>
+    <li><a href="#datos">Datos, vigencias y correcciones</a></li>
+    <li><a href="#pruebas">Pruebas y pares dorados</a></li>
+    <li><a href="#decisiones">Decisiones que hay que defender</a></li>
+    <li><a href="#defensa">Preguntas de defensa</a></li>
+    <li><a href="#reparto">Reparto de trabajo y Git</a></li>
+    <li><a href="#trampas">Trampas y errores comunes</a></li>
+    <li><a href="#checklist">Checklist final</a></li>
+  </ol>
+</nav>
+
+<h2 id="resumen">1. El proyecto en una página</h2>
+
+<p>El sistema recibe una oración o pregunta en español —posiblemente sin tildes, con errores de ortografía o con el sujeto omitido— y la escribe en <strong>kethari</strong> y en <strong>ozh</strong>, las dos lenguas del expediente AX-7. Antes de dar por buena una traducción, <strong>vuelve a leerla con un analizador propio de cada lengua</strong>. Si no puede reconstruirla, la rechaza y registra el motivo.</p>
+
+<p>La regla de oro del proyecto es una sola: <mark>el código tiene algoritmos; los datos tienen el conocimiento</mark>. Ninguna palabra, ningún sufijo y ninguna regla gramatical está cableada en Nim. Todo se carga desde archivos a SQLite y se consulta en tiempo de ejecución. Por eso la semana 2 se incorpora con <code>cargar</code>, sin recompilar.</p>
+
+<div class="dos-columnas">
+  <div class="nota">
+    <strong>Qué se entrega</strong>
+    Un ejecutable de consola con cinco órdenes, una base SQLite que se arma sola, 83 pruebas automáticas, 39 pares dorados y 3 rechazos, bitácora de 21 decisiones y memoria técnica.
+  </div>
+  <div class="bien">
+    <strong>Qué hay que poder decir en la defensa</strong>
+    Por qué kethari es base 6 y ozh base 10; por qué el validador no reutiliza el generador; cómo se resuelve un clítico ambiguo; qué pasa cuando una glosa no tiene forma vigente.
+  </div>
+</div>
+
+<h3>Las cinco órdenes</h3>
+<pre><code>proyecto_axios inicializar                    crea datos/axios.db y carga el corpus
+proyecto_axios cargar &lt;archivo&gt; [--fecha F]   incorpora un manual o señales del decodificador
+proyecto_axios palabra &lt;término&gt; [--fecha F]  muestra el significado vigente y su historia
+proyecto_axios traducir "&lt;oración&gt;" [--traza] traduce, valida y guarda
+proyecto_axios historial [desde F]            lista lo preguntado y lo respondido</code></pre>
+
+<p>La compilación es directa, sin dependencias raras:</p>
+<pre><code>nimble dll
+nim c src/proyecto_axios.nim
+bin/proyecto_axios.exe inicializar
+bin/proyecto_axios.exe traducir "Las naves llegarán." --traza</code></pre>
+
+<h2 id="requisitos">2. Requisitos del profesor y evidencia</h2>
+
+<p>Esta tabla es la que conviene tener a mano en la defensa. Cada fila dice <em>qué se pidió</em>, <em>dónde está</em> y <em>con qué se prueba</em>.</p>
+
+<table>
+  <thead>
+    <tr><th>Requisito</th><th>Dónde está</th><th>Evidencia</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Normalizador</td>
+      <td><code>src/axios/normalizador.nim</code></td>
+      <td>Minúsculas, espacios, tildes conservadas y números en letras. <code>tests/test_dia1.nim</code>, suite «normalizador».</td>
+    </tr>
+    <tr>
+      <td>AFD léxico con posiciones</td>
+      <td><code>src/axios/lexico.nim</code>, tabla de transición en <code>docs/memoria.md</code> §4</td>
+      <td>Cada átomo guarda <code>inicio</code> y <code>fin</code> en índices de carácter. Suite «autómata léxico».</td>
+    </tr>
+    <tr>
+      <td>Distancia de Levenshtein</td>
+      <td><code>src/axios/corrector.nim</code></td>
+      <td>Umbral por largo (0/1/2), empate no corrige, palabra válida no se toca. Suite «corrector».</td>
+    </tr>
+    <tr>
+      <td>Morfología verbal, incluida «ir a + infinitivo»</td>
+      <td><code>src/axios/morfologia.nim</code>, datos en <code>datos/es_morfologia.txt</code></td>
+      <td>Desinencias, irregulares, persona y número, perífrasis de futuro. Suite «morfología verbal».</td>
+    </tr>
+    <tr>
+      <td>Parser descendente recursivo con BNF documentada</td>
+      <td><code>src/axios/parser.nim</code>, BNF en <code>docs/memoria.md</code> §3</td>
+      <td>Suites «parser · estructura» y «parser · errores con posición».</td>
+    </tr>
+    <tr>
+      <td>Representación intermedia (IR)</td>
+      <td><code>src/axios/arbol.nim</code></td>
+      <td><code>Nodo</code>/<code>ClaseNodo</code>/<code>Rol</code>, con <code>textoArbol</code> para <code>--traza</code>.</td>
+    </tr>
+    <tr>
+      <td>Dos generadores</td>
+      <td><code>src/axios/generador.nim</code></td>
+      <td>Kethari SOV/base 6 y ozh VSO/base 10. Suite «generador».</td>
+    </tr>
+    <tr>
+      <td>Validador independiente</td>
+      <td><code>src/axios/validador.nim</code></td>
+      <td>Analizador propio; no importa el generador. Suite «validador independiente».</td>
+    </tr>
+    <tr>
+      <td>CLI: <code>traducir</code>, <code>cargar</code>, <code>historial</code>, <code>palabra</code></td>
+      <td><code>src/proyecto_axios.nim</code></td>
+      <td>Probadas contra <code>datos/axios.db</code>; guardan en <code>pregunta</code> y <code>traduccion</code>.</td>
+    </tr>
+    <tr>
+      <td>Modo traza</td>
+      <td><code>traducir --traza</code></td>
+      <td>Muestra correcciones, roles, tiempo, número y el árbol completo.</td>
+    </tr>
+    <tr>
+      <td>Al menos 30 pares dorados</td>
+      <td><code>tests/dorados/pares.txt</code></td>
+      <td>39 pares y 3 rechazos; comparación exacta y validación en las dos lenguas.</td>
+    </tr>
+    <tr>
+      <td>Bitácora y memoria</td>
+      <td><code>docs/bitacora.md</code>, <code>docs/memoria.md</code></td>
+      <td>D-001 a D-021 con problema, opciones, decisión y prueba. Memoria con modelo de datos, BNF, autómata y errores.</td>
+    </tr>
+    <tr>
+      <td>Léxico y reglas en SQLite, no en código</td>
+      <td><code>datos/manual_0.7.txt</code>, <code>datos/es_morfologia.txt</code></td>
+      <td>22 tablas; <code>REGLA|…</code> carga orden, sufijos, prefijos y base numérica.</td>
+    </tr>
+    <tr>
+      <td>Semana 2 cargable sin recompilar</td>
+      <td><code>datos/senales_semana2.txt</code></td>
+      <td><code>cargar</code> detecta el tipo de archivo y aplica la corrección con su fecha.</td>
+    </tr>
+    <tr>
+      <td>Solo Nim, sin NLP, generadores de analizadores, LLM ni red</td>
+      <td><code>axios.nimble</code></td>
+      <td>Única dependencia: <code>db_connector</code> para SQLite. El resto es stdlib.</td>
+    </tr>
+    <tr>
+      <td>Commits de ambos integrantes</td>
+      <td>ramas <code>a/*</code> y <code>b/mateo</code></td>
+      <td><span class="chip pend">Pendiente</span> Cada uno debe commitear con su identidad; no se mergea sin <code>nimble test</code> verde.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="lenguas">3. Las dos lenguas del expediente</h2>
+
+<p>Las lenguas no se inventaron: se dedujeron de las señales del decodificador. La deducción numérica es la pieza que más se pregunta en la defensa, así que conviene entenderla, no memorizarla.</p>
+
+<h3>Kethari: base 6</h3>
+
+<p>El manual y las señales dan tres igualdades que solo cierran en base 6:</p>
+
+<pre><code>ra-sel    = 15        mok-ra = 26        ti-vo = 6
+2·6 + 3   = 15        4·6 + 2 = 26       1·6 + 0 = 6</code></pre>
+
+<p>Los glifos son <code>vo</code>=0, <code>ti</code>=1, <code>ra</code>=2, <code>sel</code>=3, <code>mok</code>=4, <code>pai</code>=5. Las cifras se encadenan con guiones y sin cero a la izquierda. Por eso 2015 se escribe:</p>
+
+<pre><code>2015 = 1·6⁴ + 3·6³ + 1·6² + 5·6 + 5
+     = ti - sel - ti - pai - pai</code></pre>
+
+<h3>Ozh: base 10</h3>
+
+<p>Ozh usa los mismos valores posicionales que el español, con sus propios glifos: <code>ois-ulo</code> = 15 y <code>dav-zu-ois-ulo</code> = 2015. El cero es <code>zu</code> y también se omite a la izquierda.</p>
+
+<div class="ojo">
+  <strong>El cero espurio</strong>
+  El árbol guarda <code>valor: int</code>, y su valor por defecto es 0. Si el generador no distingue «no hay numeral» de «el numeral es cero», toda oración sin número termina con un <code>vo</code> o un <code>zu</code>. La prueba «no aparece un cero espurio cuando no hay numeral» existe exactamente por eso.
+</div>
+
+<h3>Gramática comparada</h3>
+
+<table>
+  <thead><tr><th></th><th>Kethari</th><th>Ozh</th></tr></thead>
+  <tbody>
+    <tr><td>Orden</td><td>SOV (sujeto, objeto, verbo)</td><td>VSO (verbo, sujeto, objeto)</td></tr>
+    <tr><td>Base numérica</td><td>6</td><td>10</td></tr>
+    <tr><td>Pasado</td><td>sufijo <code>-ok</code> en el verbo</td><td>partícula <code>ʔoka</code> al inicio</td></tr>
+    <tr><td>Futuro</td><td>sufijo <code>-ime</code></td><td>partícula <code>venu</code> al inicio</td></tr>
+    <tr><td>Negación</td><td>prefijo <code>nu-</code></td><td>partícula <code>ne</code> delante del verbo</td></tr>
+    <tr><td>Plural</td><td>sufijo <code>-esh</code></td><td>sin marca: lo indica el número</td></tr>
+    <tr><td>Pregunta</td><td><code>ka</code> al final</td><td><code>ʔa-</code> antepuesto al verbo</td></tr>
+    <tr><td>Interrogativo</td><td>en su lugar natural</td><td>al final de la oración</td></tr>
+    <tr><td>Posesivo</td><td>antes del sustantivo</td><td>después del sustantivo</td></tr>
+    <tr><td>Artículos</td><td>no hay</td><td>no hay</td></tr>
+    <tr><td>Partícula de evidencia</td><td>—</td><td><code>mar</code> por defecto; las señales usan <code>zi</code>/<code>tho</code></td></tr>
+  </tbody>
+</table>
+
+<p>Un ejemplo completo, «Las naves llegarán»:</p>
+
+<pre><code>kethari:  kumesh vinime
+          nave+PLURAL  llegar+FUTURO
+
+ozh:      venu sur mar gor
+          FUTURO  llegar  EVIDENCIA  naves</code></pre>
+
+<h2 id="pipeline">4. El pipeline, etapa por etapa</h2>
+
+<p>La traducción es una cadena de ocho pasos. Cada paso tiene su archivo y su prueba. Si en la defensa preguntan «¿dónde se hace X?», la respuesta sale de acá.</p>
+
+<h3>4.1 Normalizar</h3>
+<p>Pasa todo a minúsculas, colapsa espacios y convierte números escritos con dígitos a letras (<code>15</code> → <code>quince</code>) usando la tabla <code>es_numeral_palabra</code>. No quita tildes: el lexicón las necesita para reconocer palabras. El resultado conserva el texto normalizado en el historial.</p>
+
+<h3>4.2 Analizar léxicamente</h3>
+<p>Un autómata finito determinista recorre la oración carácter por carácter y produce <em>átomos</em>: palabras, números, signos y puntuación. Cada átomo lleva <code>inicio</code> y <code>fin</code> como índices de carácter, con <code>fin</code> exclusivo. Eso permite señalar la posición exacta de un error y resaltar sin romperse con <code>ñ</code>, tildes o <code>ʔ</code>.</p>
+
+<div class="nota">
+  <strong>El detalle que hay que saber</strong>
+  Las reglas se evalúan en un orden deliberado: dígitos, ASCII, signos del español fuera del ASCII (<code>¿</code>, <code>¡</code>), luego la regla general «no ASCII = letra», y al final espacios y puntuación. Si <code>¿</code> no se reconociera antes de la regla general, <code>¿quién</code> sería una sola palabra.
+</div>
+
+<h3>4.3 Corregir ortografía</h3>
+<p>Solo se toca una palabra que <strong>no</strong> está en el vocabulario. Se calcula la distancia de Levenshtein contra todas las candidatas y se acepta únicamente si hay un candidato único a la distancia mínima. El umbral depende del largo: 0 ediciones hasta 2 letras, 1 hasta 8, 2 desde 9. Con empate no se corrige y se informa «varios candidatos». La palabra original no se pierde: se guarda la lista de cambios.</p>
+
+<h3>4.4 Resolver la morfología verbal</h3>
+<p>El verbo se reconoce por desinencia regular o por la tabla de irregulares. De ahí salen <code>infinitivo</code>, <code>tiempo</code>, <code>persona</code> y <code>numero</code>. La perífrasis «ir a + infinitivo» se detecta como una sola unidad y produce futuro; el campo <code>perifrastico</code> solo registra que la superficie era perifrástica.</p>
+
+<pre><code>enviaron   → enviar   · pasado  · 3.ª plural
+llegarán   → llegar   · futuro  · 3.ª plural
+van a llegar → llegar · futuro  · (perifrástico)
+enviamos   → enviar   · presente (forma no marcada)</code></pre>
+
+<h3>4.5 Parsear</h3>
+<p>El parser descendente recursivo recorre los átomos y arma el árbol. No conoce palabras concretas: pregunta la clase en la base. La gramática está en la sección siguiente.</p>
+
+<h3>4.6 Generar</h3>
+<p>Dos generadores, uno por lengua. Toman el mismo árbol y aplican las reglas de la tabla <code>regla</code>: orden, sufijos, prefijos, partículas, posición del posesivo y base numérica. Si una glosa no tiene forma vigente, <strong>no inventan</strong>: lanzan <code>ErrorGeneracion</code>.</p>
+
+<h3>4.7 Validar</h3>
+<p>El validador tiene su propio analizador de superficie. Quita prefijos y sufijos, decodifica numerales, separa partículas y compara contra el árbol. No importa <code>generador.nim</code>; esa independencia es el punto.</p>
+
+<h3>4.8 Registrar</h3>
+<p>La pregunta original, el texto normalizado, las correcciones, el árbol, las dos traducciones y el resultado de la validación se guardan en <code>pregunta</code> y <code>traduccion</code>. Se apruebe o se rechace, nada se pierde.</p>
+
+<h2 id="bnf">5. La gramática y el parser</h2>
+
+<p>La BNF completa está en <code>docs/memoria.md</code> §3. Esta es la versión de estudio:</p>
+
+<pre><code>oración        ::= [ "¿" ] { componente } [ "?" ]
+
+componente     ::= negación | clítico | adverbio_tiempo | verbo
+                 | sintagma | adverbio_interrogativo | "," | "."
+
+verbo          ::= forma_verbal | forma_verbal "a" infinitivo
+
+sintagma       ::= [ preposición ] [ artículo ] [ posesivo ]
+                   [ numeral ] núcleo
+
+núcleo         ::= sustantivo | pronombre | interrogativo_nominal</code></pre>
+
+<h3>Por qué el orden de intentos importa</h3>
+<p>Para cada átomo el parser prueba, en este orden: signo, puntuación, conjunción, negación, clítico, adverbio de tiempo, verbo, sintagma, adverbio interrogativo. No es capricho:</p>
+<ul>
+  <li>Si el sintagma se probara antes que el verbo, «no vimos» intentaría ser un nominal.</li>
+  <li>Si el adverbio interrogativo se probara antes que el sintagma, «cuándo» se confundiría con un nombre.</li>
+</ul>
+
+<h3>Los clíticos ambiguos</h3>
+<p>«la», «lo», «los» y «las» son artículos <em>y</em> pronombres átonos. La producción <code>clítico</code> solo se elige si el siguiente átomo es un verbo. Así «los vimos» salta «los», pero «los mensajes» lo usa como determinante. Las formas inequívocas (<code>me</code>, <code>te</code>, <code>se</code>, <code>nos</code>, <code>le</code>, <code>les</code>) siempre son clíticos.</p>
+
+<div class="nota">
+  <strong>Por qué hay una tabla <code>es_clitico</code> aparte</strong>
+  <code>es_funcional</code> tiene una fila por palabra. Si «la» se cargara como artículo y como clítico, la segunda línea pisaría a la primera y «la criatura» se quedaría sin artículo. La tabla separada permite dos lecturas de la misma palabra y deja la decisión al contexto.
+</div>
+
+<h3>El sintagma se confirma con un cursor local</h3>
+<p>La producción se recorre con un cursor <code>j</code>, y el estado del parser solo avanza cuando el núcleo se confirmó. Si se consumió un artículo y falta el núcleo, el error se informa en el núcleo: «El dragón llegó» falla en «dragón», no en «el».</p>
+
+<h3>Cómo se asignan los roles</h3>
+<p>El español no marca sujeto ni objeto, y el orden es libre. Después de derivar, una heurística ordenada asigna roles:</p>
+<ol>
+  <li><code>a</code> + interrogativo nominal o pronombre → objeto («¿A quién escuchan?»).</li>
+  <li>Pronombre o interrogativo sin preposición → sujeto.</li>
+  <li>Nominal antes del verbo → sujeto.</li>
+  <li>Si no hay sujeto, se sintetiza desde <code>persona</code> y <code>numero</code> con la tabla <code>es_pronombre</code> (pro-drop).</li>
+  <li>El primer resto sin preposición → objeto.</li>
+  <li>Los demás → circunstanciales.</li>
+</ol>
+
+<p>El adverbio de tiempo («antes», «después») se registra en la oración y manda sobre la forma verbal: «antes ellos visitan» se genera en pasado. La tabla se llama <code>es_adverbio_tiempo</code>.</p>
+
+<h3>Errores con posición</h3>
+<p><code>ErrorSintaxis</code> lleva <code>msg</code> y <code>posicion</code>, el índice de carácter del átomo donde la oración dejó de derivar. Se distinguen dos casos: una palabra que no pertenece a ninguna categoría («no reconozco «dragón»») y un sintagma que empezó pero no cerró («falta el núcleo del sintagma»).</p>
+
+<h2 id="generacion">6. Generación: reglas en la base</h2>
+
+<p>El generador no tiene un <code>if idioma == "kethari"</code> lleno de gramática. Lee la tabla <code>regla</code> y actúa. Estas son las reglas cargadas del manual:</p>
+
+<table>
+  <thead><tr><th>Clave</th><th>Valor</th><th>Para qué</th></tr></thead>
+  <tbody>
+    <tr><td><code>kethari.orden</code></td><td>SOV</td><td>posición del verbo</td></tr>
+    <tr><td><code>kethari.sufijo.pasado</code></td><td>ok</td><td>tiempo pasado</td></tr>
+    <tr><td><code>kethari.sufijo.futuro</code></td><td>ime</td><td>tiempo futuro</td></tr>
+    <tr><td><code>kethari.prefijo.negacion</code></td><td>nu</td><td>negación</td></tr>
+    <tr><td><code>kethari.sufijo.plural</code></td><td>esh</td><td>plural</td></tr>
+    <tr><td><code>kethari.particula.pregunta</code></td><td>ka</td><td>pregunta al final</td></tr>
+    <tr><td><code>kethari.posesivo</code></td><td>antes</td><td>orden del posesivo</td></tr>
+    <tr><td><code>kethari.base_numerica</code></td><td>6</td><td>numerales</td></tr>
+    <tr><td><code>ozh.orden</code></td><td>VSO</td><td>posición del verbo</td></tr>
+    <tr><td><code>ozh.tiempo.pasado</code></td><td>ʔoka</td><td>partícula inicial</td></tr>
+    <tr><td><code>ozh.tiempo.futuro</code></td><td>venu</td><td>partícula inicial</td></tr>
+    <tr><td><code>ozh.negacion</code></td><td>ne</td><td>delante del verbo</td></tr>
+    <tr><td><code>ozh.prefijo.pregunta</code></td><td>ʔa</td><td>antepuesto al verbo</td></tr>
+    <tr><td><code>ozh.interrogativo</code></td><td>final</td><td>posición del interrogativo</td></tr>
+    <tr><td><code>ozh.posesivo</code></td><td>despues</td><td>orden del posesivo</td></tr>
+    <tr><td><code>ozh.particula.obligatoria</code></td><td>mar</td><td>evidencia por defecto</td></tr>
+  </tbody>
+</table>
+
+<h3>Decisiones del generador que conviene poder explicar</h3>
+<ul>
+  <li><strong>Formas preferidas.</strong> «Nosotros» tiene dos formas en kethari: <code>anul</code> (inclusivo) y <code>anir</code> (exclusivo). La columna <code>preferida</code> indica cuál usa el generador; hoy es <code>anir</code>. Es un dato, no una constante.</li>
+  <li><strong>Numeral 0 ausente.</strong> El entero por defecto de un nodo es 0, pero eso no significa «cero». El generador solo emite numeral si el nodo tiene uno de verdad.</li>
+  <li><strong>Posesivos.</strong> Se resuelven con <code>glosaPosesivo</code> según persona y número; kethari los pone antes y ozh después.</li>
+  <li><strong>Interrogativos de ozh.</strong> Los nominales y numerales van al final de la oración, y el prefijo <code>ʔa</code> se antepone al verbo.</li>
+  <li><strong>Léxico ausente.</strong> Si falta la forma, se rechaza. Nunca se inventa una palabra.</li>
+</ul>
+
+<h2 id="validacion">7. Validación independiente</h2>
+
+<p>La rúbrica pide que el sistema compruebe que puede <em>volver a leer</em> lo que transmite. La tentación es comparar el texto con una segunda llamada al generador, pero eso es circular: si el generador tiene un error, las dos llamadas coinciden en el mismo error.</p>
+
+<p><code>validador.nim</code> hace otra cosa. Tiene su propio analizador de superficie por lengua:</p>
+<ol>
+  <li>Separa palabras y partículas.</li>
+  <li>Reconoce el prefijo de pregunta y la negación.</li>
+  <li>Quita el sufijo de tiempo y el de plural según las reglas de la base.</li>
+  <li>Decodifica los numerales con la base de cada lengua.</li>
+  <li>Reconstruye raíces y las compara con las glosas del árbol.</li>
+  <li>Verifica tiempo, negación, plural, pregunta y orden.</li>
+</ol>
+
+<p>Si algo no cierra, agrega un hallazgo de nivel <code>error</code> con un mensaje legible y la traducción no se aprueba. Las nueve pruebas de <code>tests/test_validador.nim</code> cubren, entre otras cosas, un plural que falta, un tiempo que no coincide, una negación que el árbol no pide, una palabra desconocida, el orden SOV roto y un prefijo de pregunta sin pregunta.</p>
+
+<div class="bien">
+  <strong>Cómo explicarlo en una frase</strong>
+  El generador arma; el validador desarma por su cuenta. Si los dos coinciden, es porque la salida es reconstruible, no porque compartan el mismo código.
+</div>
+
+<h2 id="datos">8. Datos, vigencias y correcciones</h2>
+
+<p>La base tiene 22 tablas. Las importantes para entender el diseño son:</p>
+
+<table>
+  <thead><tr><th>Grupo</th><th>Tablas</th><th>Qué resuelven</th></tr></thead>
+  <tbody>
+    <tr><td>Esquema y catálogo</td><td><code>meta</code>, <code>idioma</code>, <code>clase</code></td><td>versión del esquema y claves estables</td></tr>
+    <tr><td>Léxico del expediente</td><td><code>manual</code>, <code>acepcion</code>, <code>forma</code>, <code>numeral</code>, <code>regla</code>, <code>particula</code></td><td>qué significa cada palabra y cómo se escribe, con vigencia</td></tr>
+    <tr><td>Español</td><td><code>es_funcional</code>, <code>es_clitico</code>, <code>es_desinencia</code>, <code>es_irregular</code>, <code>es_numeral_palabra</code>, <code>es_alias</code>, <code>es_posesivo</code>, <code>es_pronombre</code>, <code>es_adverbio_tiempo</code></td><td>morfología y vocabulario de entrada</td></tr>
+    <tr><td>Corpus y registro</td><td><code>senal</code>, <code>correccion</code>, <code>pregunta</code>, <code>traduccion</code></td><td>evidencia, auditoría e historial</td></tr>
+  </tbody>
+</table>
+
+<h3>Vigencia semiabierta</h3>
+<p>Una forma está vigente en la fecha <code>F</code> si <code>desde &lt;= F</code> y (<code>hasta</code> es nulo o <code>F &lt; hasta</code>). La corrección de la semana 2 cierra la forma vieja con <code>hasta</code> igual a la fecha de la corrección y abre la nueva con ese mismo <code>desde</code>. La fecha sale del archivo o de <code>--fecha</code>, no está cableada. Nada se borra, así que <code>palabra</code> puede mostrar la historia completa.</p>
+
+<pre><code>kethari · teka
+  caducó (2026-11-17 → 2026-12-02): tierra  [sustantivo]
+  vigente (desde 2026-12-02): territorio reclamado  [sustantivo]</code></pre>
+
+<h3>La corrección es por lengua</h3>
+<p>La señal del día 8 trae <code>CORRECCION|kethari|teka|tierra|territorio reclamado</code>. Solo corrige kethari. La tentación es copiar la línea para ozh y hacer que <code>mak</code> también signifique «territorio reclamado», pero el expediente no lo dice. Por eso «Ellos no quieren territorios reclamados» se traduce a kethari y se rechaza en ozh con un motivo explícito. Es una decisión de diseño, no un bug.</p>
+
+<div class="ojo">
+  <strong>Consecuencia esperada</strong>
+  «Ellos no quieren tierra» ahora se rechaza en las dos lenguas, porque <code>teka</code> y <code>mak</code> dejaron de significar «tierra». La corrección del manual 0.8 cambió el significado, y el sistema lo respeta.
+</div>
+
+<h3>Glosas de varias palabras</h3>
+<p>«Territorio reclamado» es una sola acepción de dos palabras. El lexicón del español tokeniza palabra por palabra, así que el parser busca la secuencia completa en <code>acepcion</code> antes de aceptar un núcleo simple. Esa búsqueda devuelve <code>consumidos</code> para que el cursor avance la frase entera, y el plural se marca una sola vez: <code>tekaesh</code>.</p>
+
+<h2 id="pruebas">9. Pruebas y pares dorados</h2>
+
+<p>Al cierre, <code>nimble test</code> corre <strong>83 pruebas verdes</strong>:</p>
+
+<table>
+  <thead><tr><th>Archivo</th><th>Qué cubre</th></tr></thead>
+  <tbody>
+    <tr><td><code>tests/test_carga.nim</code></td><td>esquema, carga idempotente, señales, vigencias y orden <code>palabra</code></td></tr>
+    <tr><td><code>tests/test_dia1.nim</code></td><td>normalizador, autómata léxico, corrector y morfología</td></tr>
+    <tr><td><code>tests/test_parser.nim</code></td><td>estructura de la oración y errores con posición</td></tr>
+    <tr><td><code>tests/test_generador.nim</code></td><td>numerales, orden, plural, tiempos, posesivos y preguntas</td></tr>
+    <tr><td><code>tests/test_validador.nim</code></td><td>acepta lo correcto y detecta nueve tipos de alteración</td></tr>
+    <tr><td><code>tests/test_dorados.nim</code></td><td>39 pares exactos y 3 rechazos, con validación en las dos lenguas</td></tr>
+  </tbody>
+</table>
+
+<h3>Cómo funcionan los pares dorados</h3>
+<p>Viven en <code>tests/dorados/pares.txt</code>, fuera del código. Cada línea tiene el formato:</p>
+
+<pre><code>español|kethari|ozh
+
+Las naves llegarán.|kumesh vinime|venu sur mar gor
+RECHAZO|El dragón llegó.</code></pre>
+
+<p>La prueba traduce cada línea con el pipeline completo y exige <strong>coincidencia exacta</strong> en las dos lenguas y validación independiente. Los rechazos deben fallar de verdad. Se evitaron oraciones ambiguas: «Nosotros enviamos mensajes» quedó fuera porque «enviamos» es presente y pasado a la vez, y la morfología prefiere presente mientras la señal del día 1 muestra pasado.</p>
+
+<h3>Cómo correr una sola suite</h3>
+<pre><code>nim c -r tests/test_parser.nim
+nim c -r tests/test_dorados.nim</code></pre>
+
+<h2 id="decisiones">10. Decisiones que hay que defender</h2>
+
+<p>La bitácora tiene 21 decisiones. Estas son las seis que más se preguntan; el resto está en <code>docs/bitacora.md</code> con el mismo formato: problema, opciones, decisión y prueba.</p>
+
+<details>
+  <summary>D-016 · Los clíticos tienen su propia tabla</summary>
+  <p><strong>Problema:</strong> «la», «lo», «los» y «las» son artículos y pronombres átonos. Cargarlos como <code>FUNCIONAL|...|clitico</code> hacía que la última fila pisara al artículo y «la criatura» se quedara sin determinante.</p>
+  <p><strong>Decisión:</strong> una tabla <code>es_clitico</code> aparte, y el parser elige la lectura átona solo si el siguiente átomo es un verbo.</p>
+  <p><strong>Prueba:</strong> «un nominal delante del verbo es el sujeto» y los pares «Nosotros no los vimos a ustedes» y «Los mensajes llegaron».</p>
+</details>
+
+<details>
+  <summary>D-017 · El sujeto omitido se sintetiza con datos</summary>
+  <p><strong>Problema:</strong> el español puede no escribir el sujeto, pero kethari y ozh lo necesitan.</p>
+  <p><strong>Decisión:</strong> si el verbo no tiene sujeto, se busca la glosa en <code>es_pronombre</code> por persona y número. Nada de un <code>case</code> cableado.</p>
+  <p><strong>Prueba:</strong> «No hablamos» y «¿Qué quieren?» en los dorados.</p>
+</details>
+
+<details>
+  <summary>D-018 · Las glosas de varias palabras se reconocen por frase</summary>
+  <p><strong>Problema:</strong> «territorio reclamado» es una sola acepción, pero el lexicón tokeniza por palabra.</p>
+  <p><strong>Decisión:</strong> <code>buscarFrase</code> prueba las glosas de más palabras a menos, admite plural en cada palabra y devuelve <code>consumidos</code>.</p>
+  <p><strong>Prueba:</strong> «la corrección de la semana 2 no se aplica a ozh» exige <code>iresh tekaesh nuthal</code> y un rechazo claro en ozh.</p>
+</details>
+
+<details>
+  <summary>D-019 · El validador no reutiliza el generador</summary>
+  <p><strong>Problema:</strong> si ambos compartieran el armado, un error común pasaría inadvertido.</p>
+  <p><strong>Decisión:</strong> el validador tiene su propio analizador de superficie y no importa <code>generador.nim</code>.</p>
+  <p><strong>Prueba:</strong> nueve pruebas de mutación en <code>tests/test_validador.nim</code>.</p>
+</details>
+
+<details>
+  <summary>D-020 · Los pares dorados viven fuera del código</summary>
+  <p><strong>Problema:</strong> si cada oración es un <code>check</code> con un literal, ampliar el corpus obliga a recompilar y mezcla el esperado con la lógica.</p>
+  <p><strong>Decisión:</strong> <code>tests/dorados/pares.txt</code> con formato <code>español|kethari|ozh</code> y un lector. Generar los pares con el propio generador sería circular y no probaría nada.</p>
+  <p><strong>Prueba:</strong> «el corpus tiene al menos 30 pares y 2 rechazos» y «cada par se traduce y se valida».</p>
+</details>
+
+<details>
+  <summary>D-021 · La corrección del manual es por lengua</summary>
+  <p><strong>Problema:</strong> la señal del día 8 solo corrige kethari. Copiar la corrección a ozh contradice el expediente; inventar una forma ozh es peor.</p>
+  <p><strong>Decisión:</strong> se rechaza la traducción a ozh con un motivo explícito y se aprueba la de kethari.</p>
+  <p><strong>Prueba:</strong> «la corrección es sólo de la lengua corregida» y «la corrección de la semana 2 no se aplica a ozh».</p>
+</details>
+
+<h2 id="defensa">11. Preguntas de defensa</h2>
+
+<p>Estas son las preguntas que probablemente aparezcan. La respuesta corta va primero; el detalle, después.</p>
+
+<details>
+  <summary>¿Por qué kethari es base 6?</summary>
+  <p>Porque las tres igualdades del expediente solo cierran en base 6: <code>ra-sel</code> = 2·6+3 = 15, <code>mok-ra</code> = 4·6+2 = 26 y <code>ti-vo</code> = 1·6+0 = 6. No se eligió: se dedujo. La base está cargada como <code>REGLA|kethari.base_numerica|6</code>, así que el generador no la tiene cableada.</p>
+</details>
+
+<details>
+  <summary>¿Cómo se que el validador es realmente independiente?</summary>
+  <p>Porque <code>validador.nim</code> no importa <code>generador.nim</code>. Tiene su propio analizador de superficie: separa partículas, quita prefijos y sufijos, decodifica numerales y compara raíces contra el árbol. Si compartiera el armado, un error del generador también aparecería en la validación.</p>
+</details>
+
+<details>
+  <summary>¿Qué pasa si una palabra no existe en kethari?</summary>
+  <p>El generador lanza <code>ErrorGeneracion</code> y no inventa nada. La traducción de esa lengua queda rechazada con el motivo, y la otra puede aprobarse. Es lo que pasa con «territorio reclamado» en ozh.</p>
+</details>
+
+<details>
+  <summary>¿Por qué «los» a veces es artículo y a veces clítico?</summary>
+  <p>Porque el español usa la misma forma para las dos cosas. El parser mira el siguiente átomo: si es un verbo, lo trata como clítico («los vimos»); si no, como artículo («los mensajes»). Las formas inequívocas siempre son clíticos.</p>
+</details>
+
+<details>
+  <summary>¿Cómo se resuelve «ir a + infinitivo»?</summary>
+  <p>El morfólogo reconoce la perífrasis como una sola unidad verbal y le asigna futuro. El campo <code>perifrastico</code> solo registra que la superficie era perifrástica; el tiempo del árbol es <code>tFuturo</code>, igual que con «llegarán».</p>
+</details>
+
+<details>
+  <summary>¿Qué pasa con una oración sin sujeto?</summary>
+  <p>Se sintetiza desde la persona y el número del verbo, con la tabla <code>es_pronombre</code>. Es pro-drop resuelto con datos, no con un <code>case</code> por persona.</p>
+</details>
+
+<details>
+  <summary>¿Cómo se maneja una corrección que cambia el significado?</summary>
+  <p>Con vigencias: la forma vieja se cierra con <code>hasta</code> y la nueva se abre con <code>desde</code>. Nada se borra. La orden <code>palabra</code> muestra el significado vigente y el histórico, y el historial conserva las traducciones hechas antes y después.</p>
+</details>
+
+<details>
+  <summary>¿Por qué no usaron una librería de NLP o un generador de parser?</summary>
+  <p>Porque el enunciado lo prohíbe y porque el objetivo es demostrar el diseño. Todo el análisis es propio: autómata léxico, Levenshtein, morfología y descenso recursivo. La única dependencia es <code>db_connector</code> para SQLite.</p>
+</details>
+
+<details>
+  <summary>¿Dónde está la traza y qué muestra?</summary>
+  <p><code>traducir --traza</code> imprime las correcciones, la interpretación del parser (sujeto, objeto, verbo, tiempo, número, negación, pregunta) y el árbol completo. El árbol es un registro plano <code>Nodo</code> con <code>ClaseNodo</code> y <code>Rol</code>, no un <code>case object</code>, para poder recorrerlo y serializarlo sin ramas.</p>
+</details>
+
+<details>
+  <summary>¿Qué pasa si la validación falla?</summary>
+  <p>La traducción no se aprueba, pero la pregunta y el motivo quedan registrados. El historial permite ver qué se intentó y por qué se rechazó. Nada se descarta en silencio.</p>
+</details>
+
+<details>
+  <summary>¿Cuál es el límite conocido del sistema?</summary>
+  <p>El subconjunto de español de la BNF: oraciones simples, sin subordinación compleja. Además, la corrección de la semana 2 dejó «tierra» sin forma vigente en las dos lenguas, y «territorio reclamado» sin forma ozh. Son límites de datos, no del algoritmo, y están documentados.</p>
+</details>
+
+<h2 id="reparto">12. Reparto de trabajo y Git</h2>
+
+<p>El proyecto se dividió en dos mitades que se integran por el árbol intermedio. La división no es cosmética: cada una tiene pruebas propias y se puede revisar por separado.</p>
+
+<div class="dos-columnas">
+  <div class="nota">
+    <strong>Juliana · rama <code>a/*</code></strong>
+    BNF y documentación, <code>arbol.nim</code>, parser descendente, orden <code>traducir</code> y modo <code>--traza</code>. Su contrato es el árbol: si el parser produce el nodo correcto, el generador no necesita saber de español.
+  </div>
+  <div class="nota">
+    <strong>Mateo · rama <code>b/mateo</code></strong>
+    Generadores kethari/ozh, validador independiente, orden <code>historial</code> y los 30+ pares dorados. Su contrato es el mismo árbol: no vuelve a analizar el español.
+  </div>
+</div>
+
+<h3>Flujo de integración</h3>
+<ol>
+  <li>Mateo commitea en <code>b/mateo</code> con su identidad y sube la rama.</li>
+  <li>Juliana audita en <code>revision/mateo</code>: corre <code>nimble test</code> y revisa los diffs.</li>
+  <li>Solo si las 83 pruebas están verdes, se mergea a <code>develop</code> con <code>--no-ff</code>.</li>
+  <li><code>main</code> recibe el release cuando <code>develop</code> está estable.</li>
+</ol>
+
+<div class="bien">
+  <strong>Estado real al cierre</strong>
+  Las dos ramas se commitearon con la identidad de cada integrante y se integraron a <code>develop</code> mediante PR con merge commit. El release se promovió a <code>main</code>. El historial conserva la autoría de Juliana y de Mateo, y cada integración se hizo con <code>nimble test</code> verde.
+</div>
+
+<h3>Historial de integración</h3>
+<pre><code>a/cli    → develop   parser, morfología, árbol y documentación
+b/mateo  → develop   generadores, validador, CLI y pares dorados
+develop  → main      release final</code></pre>
+
+<p>Los mensajes son convencionales (<code>feat:</code>, <code>fix:</code>, <code>test:</code>, <code>docs:</code>) y no llevan atribución de IA.</p>
+
+<h2 id="trampas">13. Trampas y errores comunes</h2>
+
+<ul>
+  <li><strong>El cero espurio.</strong> Un <code>Nodo</code> sin numeral tiene <code>valor = 0</code>. Si el generador no distingue «sin numeral» de «cero», aparece un <code>vo</code> o un <code>zu</code> al final. Se resuelve con un campo opcional o un centinela.</li>
+  <li><strong>El clítico que pisa al artículo.</strong> «la» no puede estar dos veces en <code>es_funcional</code>. Por eso existe <code>es_clitico</code>.</li>
+  <li><strong>La posición del error.</strong> Si el sintagma falla después de consumir el artículo, el error debe señalar el núcleo, no la primera palabra. El cursor local lo garantiza.</li>
+  <li><strong>La tilde que se pierde.</strong> El normalizador no debe quitarlas: el lexicón las usa. Solo se pasa a minúsculas y se colapsan espacios.</li>
+  <li><strong>El signo que se pega.</strong> <code>¿</code> y <code>¡</code> deben reconocerse antes de la regla «no ASCII = letra», o <code>¿quién</code> se vuelve una sola palabra.</li>
+  <li><strong>El plural de una frase.</strong> «territorio reclamado» se pluraliza palabra por palabra y se marca una sola vez en la forma de la lengua: <code>tekaesh</code>.</li>
+  <li><strong>La ambigüedad de tiempo.</strong> «enviamos» es presente y pasado. La morfología prefiere presente; por eso esa oración no está en los dorados exactos.</li>
+  <li><strong>Las partículas de evidencia.</strong> Las señales ozh usan <code>zi</code>/<code>tho</code>; el generador emite <code>mar</code> por defecto. Los dorados usan <code>mar</code> salvo que citen una señal.</li>
+  <li><strong>Windows y los finales de línea.</strong> Git avisa «LF will be replaced by CRLF». Los archivos son UTF-8; la consola puede mostrar mojibake, pero el contenido está bien.</li>
+  <li><strong>La base fuera de Git.</strong> <code>datos/axios.db</code> está en <code>.gitignore</code>: se recrea con <code>inicializar</code>.</li>
+</ul>
+
+<h2 id="checklist">14. Checklist final</h2>
+
+<table>
+  <thead><tr><th>Ítem</th><th>Estado</th></tr></thead>
+  <tbody>
+    <tr><td>Normalizador, lexicón con posiciones, Levenshtein y morfología</td><td><span class="chip ok">Hecho</span></td></tr>
+    <tr><td>Parser descendente recursivo y BNF documentada</td><td><span class="chip ok">Hecho</span></td></tr>
+    <tr><td>Árbol intermedio y modo traza</td><td><span class="chip ok">Hecho</span></td></tr>
+    <tr><td>Generadores kethari y ozh</td><td><span class="chip ok">Hecho</span></td></tr>
+    <tr><td>Validador independiente</td><td><span class="chip ok">Hecho</span></td></tr>
+    <tr><td>CLI con <code>inicializar</code>, <code>cargar</code>, <code>palabra</code>, <code>traducir</code> e <code>historial</code></td><td><span class="chip ok">Hecho</span></td></tr>
+    <tr><td>39 pares dorados y 3 rechazos</td><td><span class="chip ok">Hecho</span></td></tr>
+    <tr><td>83 pruebas verdes con <code>nimble test</code></td><td><span class="chip ok">Hecho</span></td></tr>
+    <tr><td>Bitácora D-001 a D-021 y memoria completa</td><td><span class="chip ok">Hecho</span></td></tr>
+    <tr><td>Commit y push de Juliana</td><td><span class="chip ok">Hecho</span></td></tr>
+    <tr><td>Commit y push de Mateo</td><td><span class="chip ok">Hecho</span></td></tr>
+    <tr><td>PR con merge a <code>develop</code> y release a <code>main</code></td><td><span class="chip ok">Hecho</span></td></tr>
+  </tbody>
+</table>
+
+<div class="bien">
+  <strong>Antes de entregar</strong>
+  Correr <code>nimble test</code> desde cero, borrar <code>datos/axios.db</code>, volver a ejecutar <code>inicializar</code> y probar las cinco órdenes. Si eso funciona, el proyecto está vivo y no depende de una base vieja.
+</div>
+
+<footer>
+  Expediente AX-7 · Guía de estudio y defensa · Procesadores de Lenguaje.<br>
+  Documento de estudio; no reemplaza a <code>docs/memoria.md</code> ni a <code>docs/bitacora.md</code>.
+</footer>
+
+</main>
+</body>
+</html>

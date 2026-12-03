@@ -1,0 +1,56 @@
+# pares.txt · pares dorados del Expediente AX-7
+#
+# Formato: español|kethari|ozh
+# Cada línea se traduce con el pipeline completo y se exige coincidencia exacta
+# y validación independiente en las dos lenguas.
+#
+# Las oraciones con RECHAZO|... deben fallar: el sistema no inventa léxico.
+#
+# Criterio: se eligieron oraciones sin ambigüedad de tiempo (se evitó
+# «enviamos», que es presente y pasado a la vez) y se cubren números en base 6
+# y 10, plural, negación, tiempos, posesivos, preguntas y pro-drop.
+
+La nave llegó.|kum vinok|ʔoka sur mar gor
+Las naves llegaron.|kumesh vinok|ʔoka sur mar gor
+Las naves llegarán.|kumesh vinime|venu sur mar gor
+Un mensaje llegó.|ombra vinok|ʔoka sur mar vesh
+Quince naves llegaron.|ra-sel kumesh vinok|ʔoka sur mar ois-ulo gor
+Quince naves llegarán.|ra-sel kumesh vinime|venu sur mar ois-ulo gor
+2015 naves llegaron.|ti-sel-ti-pai-pai kumesh vinok|ʔoka sur mar dav-zu-ois-ulo gor
+Nosotros queremos paz.|anir parn thal|lom mar ʔenka ilu
+Ellos quieren paz.|iresh parn thal|lom mar oruvi ilu
+Ellos visitaron nuestro mundo.|iresh anir vael dunok|ʔoka kesh mar oruvi thüm ʔenka
+Antes ellos visitaron nuestro mundo.|iresh anir vael dunok|ʔoka kesh mar oruvi thüm ʔenka
+Mi planeta es nuestro hogar.|an vael anir hosk mi|ha mar thüm ʔen beth ʔenka
+Tu planeta es mi hogar.|ul vael an hosk mi|ha mar thüm sha beth ʔen
+Yo espero seis ciclos.|an ti-vo lunesh tep|bo mar ʔen sab drüm
+Nosotros esperaremos seis ciclos.|anir ti-vo lunesh tepime|venu bo mar ʔenka sab drüm
+Nosotros vimos veintiséis estrellas.|anir mok-ra sorinesh korok|ʔoka ʔim mar ʔenka dav-sab ral
+Ellos no quieren paz.|iresh parn nuthal|ne lom mar oruvi ilu
+Él no quiere paz.|ir parn nuthal|ne lom mar oru ilu
+Yo no quiero paz.|an parn nuthal|ne lom mar ʔen ilu
+Ustedes no hablan.|ulesh nular|ne tal mar shavi
+No hablamos.|anir nular|ne tal mar ʔenka
+Nosotros no los vimos a ustedes.|anir ulesh nukorok|ʔoka ne ʔim mar ʔenka shavi
+¿Cuándo vendrán ustedes?|kom ulesh vinime ka|venu ʔasur mar shavi wem
+¿Quién envió el mensaje?|sem ombra salok ka|ʔoka ʔadra mar vesh wis
+¿A quién escuchan ustedes?|ulesh sem rhu ka|ʔanem mar shavi wis
+¿Es él una criatura?|ir yorr mi ka|ʔaha mar oru fen
+¿Dónde están las naves?|dor kumesh mi ka|ʔaha mar gor wor
+¿Cuántas naves llegaron?|kai kumesh vinok ka|ʔoka ʔasur mar gor wak
+¿Quiénes llegaron?|sem vinok ka|ʔoka ʔasur mar wis
+¿Qué quieren?|iresh kel thal ka|ʔalom mar oruvi wu
+La luz llegó.|zett vinok|ʔoka sur mar osk
+El agua llegó.|dahl vinok|ʔoka sur mar naʔ
+Un año llegó.|sorlun vinok|ʔoka sur mar drümak
+Yo enviaré un mensaje.|an ombra salime|venu dra mar ʔen vesh
+Nosotros veremos quince naves.|anir ra-sel kumesh korime|venu ʔim mar ʔenka ois-ulo gor
+Ustedes escucharán el mensaje.|ulesh ombra rhuime|venu nem mar shavi vesh
+Él visitó el planeta.|ir vael dunok|ʔoka kesh mar oru thüm
+Ellos hablarán.|iresh larime|venu tal mar oruvi
+Nosotros no esperamos.|anir nutep|ne bo mar ʔenka
+
+# El sistema no inventa léxico ni completa sintagmas rotos.
+RECHAZO|El dragón llegó.
+RECHAZO|Yo vuelo.
+RECHAZO|La nave xilófono llegó.

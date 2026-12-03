@@ -1,13 +1,14 @@
 ## proyecto_axios · traductor español → kethari / ozh (Expediente AX-7).
 ##
-## Interfaz de línea de comandos. En esta primera tarea sólo están completas
-## las órdenes de la base de datos: `inicializar`, `cargar` y `palabra`.
-## `traducir` e `historial` llegan en las tareas siguientes del plan.
+## Interfaz de línea de comandos: inicializar la base, cargar archivos del
+## decodificador, consultar una palabra, analizar una oración, traducirla a las
+## dos lenguas con su validación independiente y revisar el historial.
 
 import std/[os, strutils]
 import db_connector/db_sqlite
-import axios/[almacen, consultas, corrector, espanol, lexico, manual, modelo,
-             morfologia, normalizador, rutas, senales]
+import axios/[almacen, arbol, consultas, corrector, espanol, generador, lexico,
+             manual, modelo, morfologia, normalizador, parser, rutas, senales,
+             validador]
 
 const Ayuda = """
 proyecto_axios · traductor español → kethari / ozh (Expediente AX-7)
@@ -17,12 +18,13 @@ Uso:
   proyecto_axios cargar <archivo> [--fecha F] incorpora un archivo del decodificador
   proyecto_axios palabra <término> [--fecha F]  qué sabe el sistema de una palabra
   proyecto_axios analizar "<oración>"      normaliza, tokeniza, corrige y conjuga
-  proyecto_axios traducir "<pregunta>"      [pendiente: tareas 6-10]
-  proyecto_axios historial [desde F]        [pendiente: tarea 11]
+  proyecto_axios traducir "<oración>"      traduce a kethari y ozh y valida
+  proyecto_axios historial [--desde F]     últimas traducciones guardadas
 
 Opciones:
   --fecha F     fecha ISO (AAAA-MM-DD) para interpretar la vigencia del léxico
   --sin-senales no muestra las señales en la orden «palabra»
+  --traza       muestra el paso a paso del generador y del validador
 """
 
 when defined(windows):
@@ -161,6 +163,175 @@ proc cmdAnalizar(rutaBd, oracion: string) =
            (if v.perifrastico: "  (perífrasis «ir a»)" else: "")
   db.close()
 
+# --- Traducción e historial --------------------------------------------------
+
+proc textoCorrecciones(cs: seq[corrector.Correccion]): string =
+  var partes: seq[string]
+  for c in cs:
+    if c.sugerida.len > 0:
+      partes.add c.original & "→" & c.sugerida
+    else:
+      partes.add c.original & " (sin corrección)"
+  partes.join("; ")
+
+proc textoValidacion(v: Validacion): string =
+  var lineas: seq[string]
+  for h in v.hallazgos:
+    lineas.add h.nivel & ": " & h.mensaje
+  lineas.join("\n")
+
+proc registrarTraduccion(db: DbConn, original, normalizado, correcciones,
+                         resultado, motivo, traza, arbolTexto: string,
+                         kethari, ozh: string,
+                         vk, vo: string, okK, okO: bool): int =
+  db.exec(sql"""INSERT INTO pregunta
+                  (fecha, original, normalizado, correcciones, resultado,
+                   motivo, traza)
+                VALUES (?, ?, ?, ?, ?, ?, ?)""",
+          hoy(), original, normalizado, correcciones, resultado, motivo, traza)
+  result = parseInt(db.getValue(sql"SELECT last_insert_rowid()"))
+  if kethari.len > 0:
+    db.exec(sql"""INSERT INTO traduccion
+                    (pregunta_id, idioma, texto, arbol, valido, validacion)
+                  VALUES (?, 'kethari', ?, ?, ?, ?)""",
+            $result, kethari, arbolTexto, (if okK: "1" else: "0"), vk)
+  if ozh.len > 0:
+    db.exec(sql"""INSERT INTO traduccion
+                    (pregunta_id, idioma, texto, arbol, valido, validacion)
+                  VALUES (?, 'ozh', ?, ?, ?, ?)""",
+            $result, ozh, arbolTexto, (if okO: "1" else: "0"), vo)
+
+proc cmdTraducir(rutaBd, oracion, fecha: string, traza: bool) =
+  let db = abrirExistente(rutaBd)
+  let n = normalizar(oracion, db.tablaNumerales())
+  echo "normalizado: ", n.texto
+  if traza:
+    for c in n.cambios:
+      echo "  cambio: «", c.antes, "» → «", c.despues, "» (", c.motivo, ")"
+
+  let atomos = analizar(n.texto)
+  let correcciones = corregir(atomos, db.vocabulario())
+  if correcciones.len > 0:
+    for c in correcciones:
+      if c.sugerida.len > 0:
+        echo "  ortografía: «", c.original, "» → «", c.sugerida,
+             "» (distancia ", c.distancia, ")"
+      else:
+        echo "  ortografía: «", c.original, "»: ", c.motivo
+
+  let arreglados = aplicar(atomos, correcciones)
+  let f = if fecha.len > 0: fecha else: hoy()
+
+  var arbolTexto = ""
+  var trazaTexto: seq[string]
+  var kethari, ozh: Traduccion
+  var errorK, errorO: string
+  var vk, vo: Validacion
+
+  try:
+    let o = parsear(db, arreglados)
+    arbolTexto = textoArbol(o)
+    echo "árbol:"
+    echo arbolTexto
+
+    try: kethari = generar(db, o, "kethari", f)
+    except CatchableError as e: errorK = e.msg
+    try: ozh = generar(db, o, "ozh", f)
+    except CatchableError as e: errorO = e.msg
+
+    trazaTexto.add "— kethari —"
+    if errorK.len == 0:
+      trazaTexto.add kethari.traza
+      vk = validar(db, "kethari", kethari.texto, o, f)
+      trazaTexto.add textoValidacion(vk)
+    else:
+      trazaTexto.add "error: " & errorK
+
+    trazaTexto.add "— ozh —"
+    if errorO.len == 0:
+      trazaTexto.add ozh.traza
+      vo = validar(db, "ozh", ozh.texto, o, f)
+      trazaTexto.add textoValidacion(vo)
+    else:
+      trazaTexto.add "error: " & errorO
+  except CatchableError as e:
+    echo "rechazo: ", e.msg
+    discard registrarTraduccion(db, oracion, n.texto,
+                                textoCorrecciones(correcciones),
+                                "rechazado", e.msg, "", "", "", "", "", "",
+                                false, false)
+    db.close()
+    return
+
+  if traza:
+    for linea in trazaTexto:
+      echo "  ", linea
+
+  echo ""
+  if errorK.len == 0:
+    echo "kethari: ", kethari.texto
+    if vk.valido:
+      echo "  validación: OK"
+    else:
+      for h in vk.hallazgos:
+        if h.nivel == "error": echo "  validación: ERROR · ", h.mensaje
+  else:
+    echo "kethari: (no se pudo generar) ", errorK
+
+  if errorO.len == 0:
+    echo "ozh:     ", ozh.texto
+    if vo.valido:
+      echo "  validación: OK"
+    else:
+      for h in vo.hallazgos:
+        if h.nivel == "error": echo "  validación: ERROR · ", h.mensaje
+  else:
+    echo "ozh:     (no se pudo generar) ", errorO
+
+  let resultado =
+    if errorK.len == 0 and errorO.len == 0: "traducido"
+    elif errorK.len == 0 or errorO.len == 0: "parcial"
+    else: "rechazado"
+  var motivo: seq[string]
+  if errorK.len > 0: motivo.add "kethari: " & errorK
+  if errorO.len > 0: motivo.add "ozh: " & errorO
+
+  let id = registrarTraduccion(
+    db, oracion, n.texto, textoCorrecciones(correcciones),
+    resultado, motivo.join(" | "), trazaTexto.join("\n"), arbolTexto,
+    kethari.texto, ozh.texto, textoValidacion(vk), textoValidacion(vo),
+    errorK.len == 0 and vk.valido, errorO.len == 0 and vo.valido)
+  if traza:
+    echo ""
+    echo "guardado en el historial: pregunta ", id, " (", resultado, ")"
+  db.close()
+
+proc cmdHistorial(rutaBd, desde: string) =
+  let db = abrirExistente(rutaBd)
+  let filas = db.getAllRows(sql"""
+      SELECT id, fecha, original, resultado, motivo
+      FROM pregunta
+      WHERE ? = '' OR fecha >= ?
+      ORDER BY id DESC LIMIT 20""", desde, desde)
+  if filas.len == 0:
+    echo "No hay traducciones guardadas."
+    db.close()
+    return
+  for fila in filas:
+    echo "[" & fila[0] & "] " & fila[1] & " · " & fila[3]
+    echo "  español: " & fila[2]
+    if fila[4].len > 0: echo "  motivo:  " & fila[4]
+    for t in db.fastRows(sql"""
+        SELECT idioma, texto, valido, validacion FROM traduccion
+        WHERE pregunta_id = ? ORDER BY id""", fila[0]):
+      let estado = if t[2] == "1": "OK" else: "con observaciones"
+      echo "  " & t[0].alignLeft(8) & ": " & t[1] & "  [" & estado & "]"
+      if t[2] != "1":
+        for linea in t[3].splitLines:
+          if linea.startsWith("error:"): echo "    " & linea
+    echo ""
+  db.close()
+
 # --- Arranque ----------------------------------------------------------------
 
 proc main() =
@@ -168,6 +339,7 @@ proc main() =
   var args = commandLineParams()
   var fecha = ""
   var conSenales = true
+  var traza = false
   var limpios: seq[string]
   var i = 0
   while i < args.len:
@@ -176,7 +348,12 @@ proc main() =
       if i + 1 >= args.len: quit("--fecha necesita una fecha AAAA-MM-DD", QuitFailure)
       fecha = args[i + 1]
       inc i
+    of "--desde":
+      if i + 1 >= args.len: quit("--desde necesita una fecha AAAA-MM-DD", QuitFailure)
+      fecha = args[i + 1]
+      inc i
     of "--sin-senales": conSenales = false
+    of "--traza": traza = true
     of "-h", "--ayuda", "ayuda": limpios.add "ayuda"
     else: limpios.add args[i]
     inc i
@@ -200,11 +377,10 @@ proc main() =
       if limpios.len < 2: quit("analizar necesita una oración entre comillas", QuitFailure)
       cmdAnalizar(rutaBd, limpios[1 .. ^1].join(" "))
     of "traducir":
-      quit("«traducir» todavía no está implementado: llega en las tareas 6 a 10.",
-           QuitFailure)
+      if limpios.len < 2: quit("traducir necesita una oración entre comillas", QuitFailure)
+      cmdTraducir(rutaBd, limpios[1 .. ^1].join(" "), fecha, traza)
     of "historial":
-      quit("«historial» todavía no está implementado: llega en la tarea 11.",
-           QuitFailure)
+      cmdHistorial(rutaBd, fecha)
     of "ayuda", "-h", "--ayuda":
       echo Ayuda
     else:
