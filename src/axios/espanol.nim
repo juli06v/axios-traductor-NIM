@@ -43,6 +43,11 @@ proc cargarEspanol*(db: DbConn, ruta: string): ResumenEspanol =
                       ON CONFLICT(palabra) DO UPDATE SET clase = excluded.clase""",
                 l.campo(1, true), l.campo(2, true))
         inc result.funcionales
+      of "CLITICO":
+        db.exec(sql"""INSERT INTO es_clitico(palabra) VALUES (?)
+                      ON CONFLICT(palabra) DO NOTHING""",
+                l.campo(1, true))
+        inc result.funcionales
       of "DESINENCIA":
         db.exec(sql"""INSERT INTO es_desinencia
                         (conjugacion, tiempo, persona, numero, sufijo)
@@ -71,6 +76,28 @@ proc cargarEspanol*(db: DbConn, ruta: string): ResumenEspanol =
                         valor = excluded.valor, tipo = excluded.tipo""",
                 l.campo(1, true), l.campo(2, true), l.campo(3))
         inc result.numerales
+      of "ALIAS":
+        db.exec(sql"""INSERT INTO es_alias(palabra, canonica) VALUES (?, ?)
+                      ON CONFLICT(palabra) DO UPDATE SET
+                        canonica = excluded.canonica""",
+                l.campo(1, true), l.campo(2, true))
+      of "POSESIVO":
+        db.exec(sql"""INSERT INTO es_posesivo(palabra, glosa) VALUES (?, ?)
+                      ON CONFLICT(palabra) DO UPDATE SET
+                        glosa = excluded.glosa""",
+                l.campo(1, true), l.campo(2, true))
+      of "PRONOMBRE":
+        db.exec(sql"""INSERT INTO es_pronombre(persona, numero, glosa)
+                      VALUES (?, ?, ?)
+                      ON CONFLICT(persona, numero) DO UPDATE SET
+                        glosa = excluded.glosa""",
+                l.campo(1, true), l.campo(2, true), l.campo(3, true))
+      of "ADVERBIOTIEMPO":
+        db.exec(sql"""INSERT INTO es_adverbio_tiempo(palabra, tiempo)
+                      VALUES (?, ?)
+                      ON CONFLICT(palabra) DO UPDATE SET
+                        tiempo = excluded.tiempo""",
+                l.campo(1, true), l.campo(2, true))
       else:
         discard
 
@@ -84,6 +111,12 @@ proc tablaNumerales*(db: DbConn): Table[string, int] =
 proc funcionales*(db: DbConn): HashSet[string] =
   result = initHashSet[string]()
   for fila in db.fastRows(sql"SELECT palabra FROM es_funcional"):
+    result.incl fila[0]
+
+proc cliticos*(db: DbConn): HashSet[string] =
+  ## Pronombres átonos que el parser salta: se apoyan en el verbo.
+  result = initHashSet[string]()
+  for fila in db.fastRows(sql"SELECT palabra FROM es_clitico"):
     result.incl fila[0]
 
 proc vocabulario*(db: DbConn): HashSet[string] =
@@ -100,19 +133,45 @@ proc vocabulario*(db: DbConn): HashSet[string] =
       JOIN forma f ON f.acepcion_id = a.id
       JOIN clase c ON c.codigo = f.clase
       WHERE c.admite_plural = 1"""):
-    let g = fila[0]
-    if ' ' in g: continue            # glosas de varias palabras: no se pluralizan
-    if g.endsWith("z"):
-      result.incl g[0 ..< g.len - 1] & "ces"
-    elif g.endsWith("a") or g.endsWith("e") or g.endsWith("i") or
-         g.endsWith("o") or g.endsWith("u") or g.endsWith("á") or
-         g.endsWith("é") or g.endsWith("í") or g.endsWith("ó") or g.endsWith("ú"):
-      result.incl g & "s"
-    else:
-      result.incl g & "es"
+    # Una glosa de varias palabras («territorio reclamado») pluraliza cada
+    # palabra por separado: territorios reclamados.
+    for g in fila[0].splitWhitespace:
+      if g.endsWith("z"):
+        result.incl g[0 ..< g.len - 1] & "ces"
+      elif g.endsWith("a") or g.endsWith("e") or g.endsWith("i") or
+           g.endsWith("o") or g.endsWith("u") or g.endsWith("á") or
+           g.endsWith("é") or g.endsWith("í") or g.endsWith("ó") or g.endsWith("ú"):
+        result.incl g & "s"
+      else:
+        result.incl g & "es"
   for fila in db.fastRows(sql"SELECT palabra FROM es_funcional"):
     result.incl fila[0]
+  for fila in db.fastRows(sql"SELECT palabra FROM es_clitico"):
+    result.incl fila[0]
   for fila in db.fastRows(sql"SELECT palabra FROM es_numeral_palabra"):
+    result.incl fila[0]
+
+  # Formas conjugadas regulares de los verbos del manual. Sin esto, el
+  # corrector confunde «hablan» o «visitaron» con errores de ortografía y las
+  # reemplaza por el infinitivo antes de que el parser pueda analizarlas.
+  var infinitivos: seq[string]
+  for fila in db.fastRows(sql"""
+      SELECT DISTINCT a.es FROM forma f
+        JOIN acepcion a ON a.id = f.acepcion_id
+      WHERE f.clase = 'verbo'"""):
+    infinitivos.add fila[0]
+  for fila in db.fastRows(sql"""
+      SELECT conjugacion, tiempo, sufijo FROM es_desinencia"""):
+    let conjugacion = fila[0]
+    let tiempo = fila[1]
+    let sufijo = fila[2]
+    for infinitivo in infinitivos:
+      if not infinitivo.endsWith(conjugacion): continue
+      if tiempo == "futuro":
+        result.incl infinitivo & sufijo
+      elif infinitivo.len > 2:
+        result.incl infinitivo[0 ..< infinitivo.len - 2] & sufijo
+  for fila in db.fastRows(sql"SELECT forma FROM es_irregular"):
     result.incl fila[0]
 
 proc esVerbo*(db: DbConn, infinitivo: string): bool =

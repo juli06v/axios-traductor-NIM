@@ -79,6 +79,12 @@ const Esquema = [
        palabra  TEXT PRIMARY KEY,
        clase    TEXT NOT NULL)""",
 
+  # Pronombres átonos. Se separan de `es_funcional` porque «la», «lo», «los» y
+  # «las» son también artículos: la misma palabra necesita dos lecturas y el
+  # parser elige según lo que venga después.
+  """CREATE TABLE IF NOT EXISTS es_clitico (
+       palabra  TEXT PRIMARY KEY)""",
+
   """CREATE TABLE IF NOT EXISTS es_desinencia (
        conjugacion  TEXT NOT NULL,
        tiempo       TEXT NOT NULL,
@@ -98,6 +104,33 @@ const Esquema = [
        palabra  TEXT PRIMARY KEY,
        valor    INTEGER NOT NULL,
        tipo     TEXT NOT NULL)""",
+
+  # Variantes de una palabra funcional que comparten significado: «cuántas» y
+  # «quiénes» son la misma entrada que «cuántos» y «quién» para el generador.
+  """CREATE TABLE IF NOT EXISTS es_alias (
+       palabra  TEXT PRIMARY KEY,
+       canonica TEXT NOT NULL)""",
+
+  # Posesivo español -> glosa del pronombre que aporta la forma en las lenguas
+  # del expediente. El manual 3.4 muestra «ul vael» = tu planeta y «thüm sha» =
+  # tu mundo: el posesivo usa la misma forma que el pronombre.
+  """CREATE TABLE IF NOT EXISTS es_posesivo (
+       palabra  TEXT PRIMARY KEY,
+       glosa    TEXT NOT NULL)""",
+
+  # Pronombre que corresponde a cada persona y número. El español puede omitir
+  # el sujeto («no hablamos»), pero las lenguas del expediente lo escriben.
+  """CREATE TABLE IF NOT EXISTS es_pronombre (
+       persona  INTEGER NOT NULL,
+       numero   TEXT NOT NULL,
+       glosa    TEXT NOT NULL,
+       PRIMARY KEY (persona, numero))""",
+
+  # Adverbio español que fija el tiempo de la oración: «antes» -> pasado,
+  # «después» -> futuro. Es léxico, no una regla del parser.
+  """CREATE TABLE IF NOT EXISTS es_adverbio_tiempo (
+       palabra  TEXT PRIMARY KEY,
+       tiempo   TEXT NOT NULL)""",
 
   """CREATE TABLE IF NOT EXISTS senal (
        id             INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -48,6 +48,26 @@ proc formaVigente*(db: DbConn, idioma, glosa, fecha: string): string =
         AND f.desde <= ? AND (f.hasta IS NULL OR ? < f.hasta)
       ORDER BY f.preferida DESC, f.id DESC LIMIT 1""", idioma, glosa, fecha, fecha)
 
+proc canonica*(db: DbConn, palabra: string): string =
+  ## Forma canónica de una variante léxica. «cuántas» -> «cuántos».
+  result = db.getValue(sql"SELECT canonica FROM es_alias WHERE palabra = ?", palabra)
+  if result.len == 0: result = palabra
+
+proc glosaPosesivo*(db: DbConn, palabra: string): string =
+  ## Glosa del pronombre que aporta la forma del posesivo. «mi» -> «yo».
+  db.getValue(sql"SELECT glosa FROM es_posesivo WHERE palabra = ?", palabra)
+
+proc pronombreSujeto*(db: DbConn, persona: int, numero: string): string =
+  ## Pronombre que corresponde a la persona y número del verbo. Se usa cuando
+  ## el español omite el sujeto (pro-drop).
+  db.getValue(sql"""SELECT glosa FROM es_pronombre
+                    WHERE persona = ? AND numero = ?""", $persona, numero)
+
+proc tiempoDeAdverbio*(db: DbConn, palabra: string): string =
+  ## Tiempo que fuerza un adverbio («antes» -> pasado). "" si no lo fuerza.
+  db.getValue(sql"SELECT tiempo FROM es_adverbio_tiempo WHERE palabra = ?",
+              palabra)
+
 proc variantes*(db: DbConn, idioma, palabra, fecha: string): seq[string] =
   ## Todas las palabras vigentes que comparten glosa con `palabra`
   ## (por ejemplo anul / anir para «nosotros»).

@@ -23,6 +23,10 @@ type
     # nOracion
     pregunta*: bool
     negada*: bool
+    ## Adverbio que fija el tiempo («antes», «después»). No viaja como palabra:
+    ## en kethari y ozh el tiempo es sufijo o partícula.
+    forzarTiempo*: bool
+    tiempoForzado*: Tiempo
 
     # nSintagma
     rol*: Rol
